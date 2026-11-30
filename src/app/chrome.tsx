@@ -61,6 +61,14 @@ const PLAN_LABEL: Record<Lang, string> = {
   en: "3-Night Model Plan",
   ja: "3泊モデルプラン",
 };
+const COURSES_HREF: Record<Lang, string> = {
+  en: "/model-courses",
+  ja: "/ja/model-courses",
+};
+const COURSES_LABEL: Record<Lang, string> = {
+  en: "Kiso Valley Model Courses",
+  ja: "木曽谷のモデルコース",
+};
 const SHODO_HREF: Record<Lang, string> = { en: "/shodo", ja: "/ja/shodo" };
 const SHODO_LABEL: Record<Lang, string> = {
   en: "Shodo Calligraphy",
@@ -297,6 +305,9 @@ export function SiteNav({ lang = "en" }: { lang?: Lang }) {
               <Link href={PLAN_HREF[lang]} onClick={() => setOpen(false)}>
                 {PLAN_LABEL[lang]}
               </Link>
+              <Link href={COURSES_HREF[lang]} onClick={() => setOpen(false)}>
+                {COURSES_LABEL[lang]}
+              </Link>
               <Link href={SECONDDAY_HREF[lang]} onClick={() => setOpen(false)}>
                 {SECONDDAY_LABEL[lang]}
               </Link>
@@ -508,6 +519,8 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
             </span>
           ))}
           <Link href={PLAN_HREF[lang]}>{PLAN_LABEL[lang]}</Link>
+          <br />
+          <Link href={COURSES_HREF[lang]}>{COURSES_LABEL[lang]}</Link>
           <br />
           <Link href={SHODO_HREF[lang]}>{SHODO_LABEL[lang]}</Link>
           <br />
