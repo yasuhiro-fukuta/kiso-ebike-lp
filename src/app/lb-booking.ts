@@ -6,7 +6,8 @@
  *    at a stop with its name written (2026-11-24 社長: 12地点はすべて即時確定),
  *  - the date passes the usual checks (deadline, Mondays, season, closures),
  *    and, for next-day delivery, the delivery day does too,
- *  - 1–5 bags (the fare table has prices for 1–5; 6–8 bags go to WhatsApp),
+ *  - 1–20 bags (1–5 from the fare table, 6–20 by the rule in luggage-bus.ts),
+ *    and the day still has room (DAY_CAPACITY bags a day, all runs together),
  *  - the pair of stops is in the fare table (same town: not served),
  *  - for an inn, the name its reservation is under (we tell both inns ahead).
  *  Anything else goes to WhatsApp for approval, as before. */
@@ -25,7 +26,8 @@ import { CLOSED_DAYS } from "./closed-days";
 
 type Lang = "en" | "ja";
 
-export const RUN_CAPACITY = 20;
+/** Kept for older imports: the limit is now per day, all runs together. */
+export { DAY_CAPACITY as RUN_CAPACITY } from "./luggage-bus";
 
 /** Today, tomorrow and whether it's past 23:00 — in Japan time. */
 export const jstNow = () => {
@@ -85,10 +87,8 @@ export function quoteLb(input: LbInput, lang: Lang, now: Now = jstNow(), closed:
   if (!f || !t || f.pos == null || t.pos == null) return { kind: "approval" };
   if (byArrangement(f.pos) || byArrangement(t.pos)) return { kind: "approval" };
   if (!input.name.trim()) return { kind: "error", message: ja ? "氏名を入れてください。" : "Please enter your name." };
-  if (!Number.isInteger(input.bags) || input.bags < 1 || input.bags > 8)
-    return { kind: "error", message: ja ? "個数を選んでください。" : "Please choose the number of bags." };
-  // The fare table has no price for more bags: we arrange it on WhatsApp.
-  if (input.bags > MAX_FARE_BAGS) return { kind: "approval" };
+  if (!Number.isInteger(input.bags) || input.bags < 1 || input.bags > MAX_FARE_BAGS)
+    return { kind: "error", message: ja ? "個数を選んでください(1〜20個)。" : "Please choose the number of bags (1–20)." };
   if (sameTown(f.pos, t.pos))
     return {
       kind: "error",
