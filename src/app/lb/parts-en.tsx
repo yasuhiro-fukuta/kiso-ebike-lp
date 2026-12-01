@@ -167,7 +167,7 @@ export function EnConditions() {
           <h3 className="lb-cond-title">Conditions</h3>
           <ul className="lb-places lb-cond">
             <li>Book by 23:00 the day before.</li>
-            <li>Up to 20 bags per run.</li>
+            <li>Up to 20 bags a day.</li>
             <li>One photo of each bag on WhatsApp.</li>
             <li>We don&apos;t carry cash, passports, valuables, fragile items, medicine or fresh food.</li>
             <li>Cancellation: {CANCEL_POLICY.en}</li>
@@ -221,7 +221,7 @@ export function EnPricing() {
           <h2>Set by your stops and number of bags.</h2>
           <div className="pricing">
             <p className="pricing-foot">
-              Each trip has a set price for 1 to {MAX_FARE_BAGS} bags. Pick your stops in the range checker or the booking box and the price shows at once. For {MAX_FARE_BAGS + 1} or more bags, please ask us on WhatsApp.
+              Each trip has a set price for 1 to {MAX_FARE_BAGS} bags. Pick your stops in the range checker or the booking box and the price shows at once. Up to 20 bags a day can be booked online.
             </p>
           </div>
 

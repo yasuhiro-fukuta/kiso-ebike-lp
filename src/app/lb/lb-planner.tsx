@@ -320,7 +320,7 @@ export function LbRangeChecker({ lang, onBook }: { lang: Lang; onBook: (p: Omit<
         <label>
           <span>{ja ? "個数" : "Bags"}</span>
           <select id="lbc-bags" value={bags} onChange={(e) => setBags(e.target.value)}>
-            {["1", "2", "3", "4", "5"].map((n) => (
+            {Array.from({ length: MAX_FARE_BAGS }, (_, i) => String(i + 1)).map((n) => (
               <option key={n} value={n}>{n}</option>
             ))}
           </select>

@@ -165,7 +165,7 @@ export function JaConditions() {
           <h3 className="lb-cond-title">ご利用の条件</h3>
           <ul className="lb-places lb-cond">
             <li>申し込みは前日23時まで。</li>
-            <li>1便につき荷物20個まで。</li>
+            <li>荷物は1日20個まで。</li>
             <li>荷物1個につき写真1枚をWhatsAppで送る。</li>
             <li>運ばない物：現金、パスポート、貴重品、壊れ物、医薬品、生もの。</li>
             <li>キャンセル：{CANCEL_POLICY.ja}</li>
@@ -219,7 +219,7 @@ export function JaPricing() {
           <h2>区間と個数で決まります。</h2>
           <div className="pricing">
             <p className="pricing-foot">
-              区間ごとに、荷物1〜{MAX_FARE_BAGS}個の料金が決まっています。範囲チェッカーか予約ボックスで駅を選ぶと、すぐに金額が出ます。{MAX_FARE_BAGS + 1}個以上はWhatsAppでお問い合わせください。
+              区間ごとに、荷物1〜{MAX_FARE_BAGS}個の料金が決まっています。範囲チェッカーか予約ボックスで駅を選ぶと、すぐに金額が出ます。1日20個まで、その場で予約できます。
             </p>
           </div>
 

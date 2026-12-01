@@ -117,9 +117,9 @@ test("料金表に無い組 = 同じ町どうし・同一地点だけ。どれ�
     assert.ok(missing.includes(`${x}|${y}`));
 });
 
-test("表に無い個数(0・6個以上・小数)と不明な地点は金額なし", () => {
-  assert.equal(MAX_FARE_BAGS, 5);
-  for (const n of [0, 6, 7, 8, 1.5, -1]) assert.equal(estimate(p("nagiso-st"), p("nojiri-st"), n), null, `${n}個`);
+test("個数の範囲外(0・21個以上・小数)と不明な地点は金額なし", () => {
+  assert.equal(MAX_FARE_BAGS, 20);
+  for (const n of [0, 21, 25, 1.5, -1]) assert.equal(estimate(p("nagiso-st"), p("nojiri-st"), n), null, `${n}個`);
   assert.equal(estimate(null, p("nojiri"), 1), null);
   assert.equal(estimate(p("nagiso"), null, 1), null);
 });
@@ -200,10 +200,10 @@ test("一覧の駅どうしは即時予約、金額は料金表の値", () => {
   }
 });
 
-test("6〜8個は即時予約にせずWhatsApp(承認)、9個以上はエラー", () => {
-  for (const n of [6, 7, 8])
-    assert.equal(quoteLb({ ...base, bags: n, from: label("izumiya"), to: label("kisofukushima-info") }, "en", NOW, NONE).kind, "approval");
-  assert.equal(quoteLb({ ...base, bags: 9, from: label("izumiya"), to: label("kisofukushima-info") }, "en", NOW, NONE).kind, "error");
+test("6〜20個もその場で予約(即時)、21個以上はエラー(2026-12-01 社長)", () => {
+  for (const n of [6, 10, 20])
+    assert.equal(quoteLb({ ...base, bags: n, from: label("izumiya"), to: label("kisofukushima-info") }, "en", NOW, NONE).kind, "instant", `${n}個`);
+  assert.equal(quoteLb({ ...base, bags: 21, from: label("izumiya"), to: label("kisofukushima-info") }, "en", NOW, NONE).kind, "error");
 });
 
 test("同じ町どうし(南木曽駅のカフェ ↔ 南木曽の宿)は承らない", () => {

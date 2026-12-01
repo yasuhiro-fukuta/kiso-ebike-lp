@@ -13,7 +13,7 @@
  *  [出発, 到着, [定価 1個..5個], [キャンペーン価格 1個..5個]] の126組(プログラムで生成し、
  *  スプレッドシートのタブ「うちの料金(定価=他社最安・オープンCP 0.8)」と全行照合済み)。
  *  コードで計算・補完・丸めしない。お客様が払う(Stripeで請求する)のはキャンペーン価格。
- *  表に無い組(同じ町どうし)と、表に無い個数(6個以上)は金額を出さない。
+ *  表に無い組(同じ町どうし)は金額を出さない。6〜20個は5個の定価＋1個1,000円、CPは定価×0.8を千円切り上げ(2026-12-01)。
  *  ※運賃料金の変更届を出す前に、この料金を本番に出さないこと。
  *  届く時刻(2026-11-20 社長決定):朝9時までに置けば、その日の16時までに届く。
  *  南木曽より北 → 南木曽より南(田立・坂下・中津川駅)は翌日届け。
@@ -297,8 +297,18 @@ export const FARE_TABLE = FARE_ROWS as unknown as FareRow[];
  *  regular price is shown struck through when it is higher. */
 export const CAMPAIGN_LABEL = { en: "Opening campaign", ja: "オープンキャンペーン" };
 
-/** The table has prices for 1 to this many bags. More bags: ask on WhatsApp. */
-export const MAX_FARE_BAGS = 5;
+/** The table has prices for 1 to this many bags. */
+export const TABLE_BAGS = 5;
+/** Most bags one booking can have (2026-12-01 社長: 1〜20個から選べる). */
+export const MAX_FARE_BAGS = 20;
+/** Bags per day, all runs together (2026-12-01 社長: 1日の合計20個). */
+export const DAY_CAPACITY = 20;
+/** 6 bags and more (2026-12-01 社長が一任し決めた規則): regular price =
+ *  the pair's 5-bag regular price + ¥1,000 per extra bag (the commonest step
+ *  in the table); campaign price = regular × 0.8 rounded UP to ¥1,000, the same
+ *  rule every 1–5 bag campaign price in the table follows. */
+export const EXTRA_BAG_YEN = 1000;
+export const campaignYen = (list: number) => Math.ceil((list * 8) / 10 / 1000) * 1000;
 
 const FARE_MAP = new Map<string, { list: number[]; pay: number[] }>(
   FARE_TABLE.map((r) => [`${r[0]}|${r[1]}`, { list: r[2], pay: r[3] }]),
@@ -316,15 +326,22 @@ export const byArrangement = (pos: number | null) => {
 export const EXT_POS: number[] = LINE.filter((a) => BY_ARRANGEMENT.includes(a.key)).map((a) => a.pos);
 
 /** Look up one pair in the table (null: unknown stop, same town, a pair not
- *  in the table, or bags not 1–5). */
+ *  in the table, or bags not 1–20). 6+ bags: see EXTRA_BAG_YEN. */
 function fareRow(from: number | null, to: number | null, bags: number) {
   const a = areaAt(from);
   const b = areaAt(to);
   if (!a || !b || a.town === b.town) return null;
   if (!Number.isInteger(bags) || bags < 1 || bags > MAX_FARE_BAGS) return null;
   const row = FARE_MAP.get(`${a.fare}|${b.fare}`);
-  const pay = row?.pay[bags - 1];
-  const list = row?.list[bags - 1];
+  if (!row) return null;
+  if (bags > TABLE_BAGS) {
+    const base = row.list[TABLE_BAGS - 1];
+    if (typeof base !== "number") return null;
+    const list = base + (bags - TABLE_BAGS) * EXTRA_BAG_YEN;
+    return { pay: campaignYen(list), list };
+  }
+  const pay = row.pay[bags - 1];
+  const list = row.list[bags - 1];
   return typeof pay === "number" && typeof list === "number" ? { pay, list } : null;
 }
 
@@ -758,8 +775,8 @@ export const RULES: { title: T; body: T }[] = [
   {
     title: { en: "Book by 23:00 the day before", ja: "申し込みは前日23時まで" },
     body: {
-      en: "Anywhere on our route: pay in the booking box and your booking is confirmed at once, no waiting. If your inn isn't listed, choose \"another inn\" at its stop and write its name. Only 6 or more bags go through WhatsApp. We reply on WhatsApp in the morning (until 8:45), 13:30–16:00 and after 21:00 — the rest of the day we're driving.",
-      ja: "範囲内なら、予約ボックスで支払った時点で確定します(承認待ちなし)。一覧にない宿は、その地点の「その他の宿」を選んで宿の名前を書いてください。6個以上だけWhatsAppで受け付けます。WhatsAppに返信できるのは、朝(〜8:45)、13:30〜16:00、21:00以降です。それ以外の時間は運転中です。",
+      en: "Anywhere on our route: pay in the booking box and your booking is confirmed at once, no waiting. If your inn isn't listed, choose \"another inn\" at its stop and write its name. Up to 20 bags can be booked here. We reply on WhatsApp in the morning (until 8:45), 13:30–16:00 and after 21:00 — the rest of the day we're driving.",
+      ja: "範囲内なら、予約ボックスで支払った時点で確定します(承認待ちなし)。一覧にない宿は、その地点の「その他の宿」を選んで宿の名前を書いてください。20個まで予約できます。WhatsAppに返信できるのは、朝(〜8:45)、13:30〜16:00、21:00以降です。それ以外の時間は運転中です。",
     },
   },
   {
@@ -803,10 +820,10 @@ export const RULES: { title: T; body: T }[] = [
   },
   { title: { en: "Compensation", ja: "補償" }, body: COMPENSATION_TEXT },
   {
-    title: { en: "Space on each run", ja: "1便あたりの上限" },
+    title: { en: "Space per day", ja: "1日あたりの上限" },
     body: {
-      en: "Up to 20 bags and 8 stops per run.",
-      ja: "1便につき荷物20個、止まる場所8か所までです。",
+      en: "Up to 20 bags a day (all runs together) and 8 stops per run. Full days show as \"Full\" in the calendar.",
+      ja: "荷物は1日あわせて20個まで(満員の日はカレンダーに「満室」と出ます)、止まる場所は1便8か所までです。",
     },
   },
   {

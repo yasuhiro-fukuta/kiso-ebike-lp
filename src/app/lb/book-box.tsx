@@ -21,6 +21,10 @@ import {
   holdNotes,
 } from "../luggage-bus";
 import { quoteLb, needsInnBooking, jstNow } from "../lb-booking";
+import { MAX_FARE_BAGS } from "../luggage-bus";
+import { roomFor } from "../lb-availability";
+import { useLbAvailability } from "./use-availability";
+import { LbDatePicker } from "./lb-date-picker";
 import { LB_COMPENSATION_YEN, LB_COMPENSATION_PERSON_YEN } from "../lb-config";
 
 type Lang = "en" | "ja";
@@ -155,12 +159,15 @@ export function LbBookBox({ lang, preset }: { lang: Lang; preset?: LbPreset | nu
     boxRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [preset]);
 
+  const { av } = useLbAvailability();
   const fp = findPoint(v.from);
   const tp = findPoint(v.to);
   const bags = Number(v.bags);
   const est = estimate(fp?.pos ?? null, tp?.pos ?? null, bags);
   const nextDay = isNextDay(fp?.pos ?? null, tp?.pos ?? null);
-  const q = quoteLb(
+  // Bags still free that day (next-day delivery: the day after too). No date yet: all 20.
+  const room = v.date ? roomFor(av, v.date, nextDay) : MAX_FARE_BAGS;
+  const q0 = quoteLb(
     {
       name: v.name,
       date: v.date,
@@ -173,7 +180,24 @@ export function LbBookBox({ lang, preset }: { lang: Lang; preset?: LbPreset | nu
       toPlace: v.toInn,
     },
     lang,
+    undefined,
+    new Set(av.closed),
   );
+  const overRoom = !!v.date && bags > room;
+  const q: typeof q0 =
+    q0.kind === "instant" && overRoom
+      ? {
+          kind: "error",
+          message:
+            room <= 0
+              ? ja ? "この日は満室です。別の日を選んでください。" : "That day is full. Please choose another date."
+              : ja ? `この日は残り${room}個です。個数を減らしてください。` : `Only ${room} bag spaces left that day. Choose fewer bags.`,
+        }
+      : q0;
+  // A day that became full for the chosen bags: drop the count to what is left.
+  useEffect(() => {
+    if (v.date && room > 0 && bags > room) setV((cur) => ({ ...cur, bags: String(room) }));
+  }, [v.date, room, bags]);
   // 2026-11-25: no env switch any more — every instant quote is paid and confirmed on the spot.
   const instant = q.kind === "instant" && !forceWa;
   // What still stops the pay button, in one short line.
@@ -235,17 +259,30 @@ export function LbBookBox({ lang, preset }: { lang: Lang; preset?: LbPreset | nu
     <section className="lb-bookbox" id="book-box" aria-label={ja ? "予約" : "Booking"} ref={boxRef}>
       <h2>{ja ? "日付と駅を選ぶと、金額がすぐ出ます。" : "Pick a date and your stops. See the price at once."}</h2>
       <div className="lb-bookbox-grid">
-        <label>
+        <div className="lbb-field wide">
           <span>{ja ? "日付(荷物を置く日)" : "Date (the day you leave your bags)"}</span>
-          <input id="lbb-date" type="date" min={lbDateMin()} max={LB_DATE_MAX} value={v.date} onChange={set("date")} />
-        </label>
+          <LbDatePicker
+            lang={lang}
+            av={av}
+            value={v.date}
+            min={lbDateMin()}
+            max={LB_DATE_MAX}
+            nextDay={nextDay}
+            onChange={(iso) => setV((cur) => ({ ...cur, date: iso }))}
+          />
+        </div>
         <label>
           <span>{ja ? "個数" : "Bags"}</span>
           <select id="lbb-bags" value={v.bags} onChange={set("bags")}>
-            {["1", "2", "3", "4", "5"].map((n) => (
-              <option key={n} value={n}>{n}</option>
+            {Array.from({ length: MAX_FARE_BAGS }, (_, i) => String(i + 1)).map((n) => (
+              <option key={n} value={n} disabled={Number(n) > room}>
+                {n}
+              </option>
             ))}
           </select>
+          {v.date && room < MAX_FARE_BAGS && room > 0 && (
+            <small className="book-hint">{ja ? `この日は残り${room}個` : `${room} left that day`}</small>
+          )}
         </label>
         <label className="wide">
           <span>{ja ? "預ける場所(最寄りのJR駅 → 宿・預け場所)" : "Drop off at (nearest JR station → inn or drop point)"}</span>

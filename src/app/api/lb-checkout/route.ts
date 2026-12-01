@@ -1,10 +1,13 @@
 /** Luggage Bus: create a Stripe Checkout session for an instant booking.
  *  The price is computed here on the server (never trusted from the browser),
- *  and each run is capped at RUN_CAPACITY bags, counted from paid bookings in Stripe.
+ *  and each day is capped at DAY_CAPACITY bags (all runs together), counted from
+ *  paid bookings in Stripe + the manual bookings in the LBN運行管理 sheet.
  *  Needs STRIPE_SECRET_KEY (a restricted key: Checkout Sessions write,
  *  PaymentIntents read). Without it the API answers 503 and the form falls back to WhatsApp. */
 import { NextResponse, type NextRequest } from "next/server";
-import { quoteLb, RUN_CAPACITY } from "../../lb-booking";
+import { quoteLb } from "../../lb-booking";
+import { loadAvailability } from "../../lb-capacity-server";
+import { roomFor } from "../../lb-availability";
 import { CANCEL_POLICY } from "../../luggage-bus";
 
 type Lang = "en" | "ja";
@@ -24,22 +27,6 @@ async function stripe(path: string, key: string, init?: { method?: string; body?
   const json = await res.json();
   if (!res.ok) throw new Error(json?.error?.message ?? `Stripe ${res.status}`);
   return json;
-}
-
-/** Bags already paid for on this date and run. */
-async function bookedBags(key: string, date: string, run: string) {
-  const q = `metadata['service']:'luggage_bus' AND metadata['date']:'${date}' AND metadata['run']:'${run}' AND status:'succeeded'`;
-  let total = 0;
-  let page: string | undefined;
-  for (let i = 0; i < 10; i++) {
-    const params = new URLSearchParams({ query: q, limit: "100" });
-    if (page) params.set("page", page);
-    const r = await stripe(`/payment_intents/search?${params}`, key);
-    for (const pi of r.data ?? []) total += Number(pi.metadata?.bags ?? 0) || 0;
-    if (!r.has_more) break;
-    page = r.next_page;
-  }
-  return total;
 }
 
 export async function POST(req: NextRequest) {
@@ -66,18 +53,24 @@ export async function POST(req: NextRequest) {
       { status: 400 },
     );
 
-  const q = quoteLb(input, lang);
-  if (q.kind === "approval") return NextResponse.json({ approval: true });
-  if (q.kind === "error") return NextResponse.json({ error: q.message }, { status: 400 });
-
   try {
-    const used = await bookedBags(key, input.date, q.run);
-    if (used + input.bags > RUN_CAPACITY) {
+    // Fresh numbers (no cache): closing days from the sheet + bags booked per day.
+    const av = await loadAvailability(key);
+    const q = quoteLb(input, lang, undefined, new Set(av.closed));
+    if (q.kind === "approval") return NextResponse.json({ approval: true });
+    if (q.kind === "error") return NextResponse.json({ error: q.message }, { status: 400 });
+    const left = roomFor(av, input.date, q.nextDay);
+    if (input.bags > left) {
       return NextResponse.json(
         {
-          error: ja
-            ? `この日の便は残り${Math.max(0, RUN_CAPACITY - used)}個です。個数を減らすか、別の日を選んでください。`
-            : `Only ${Math.max(0, RUN_CAPACITY - used)} bag spaces left on that run. Choose fewer bags or another date.`,
+          error:
+            left <= 0
+              ? ja
+                ? "この日は満室です。別の日を選んでください。"
+                : "That day is full. Please choose another date."
+              : ja
+                ? `この日は残り${left}個です。個数を減らすか、別の日を選んでください。`
+                : `Only ${left} bag spaces left that day. Choose fewer bags or another date.`,
         },
         { status: 409 },
       );

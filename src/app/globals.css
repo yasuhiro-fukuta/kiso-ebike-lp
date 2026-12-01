@@ -2309,3 +2309,23 @@ figure.season-cell .season-tag {
 .lb-diff li::before { content: "✓"; position: absolute; left: 0; color: var(--moss); font-weight: 700; }
 .lb-s .lb-top-video .mini-sec { padding-left: 0; padding-right: 0; }
 .lb-book-btn-end { margin-top: 1.2rem; }
+
+/* Luggage Bus: date picker & calendar with 休み/満室 (2026-12-01) */
+.lb-bookbox-grid .lbb-field { display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; min-width: 0; }
+.lb-bookbox-grid .lbb-field.wide { grid-column: 1 / -1; }
+.lb-dp { border: 1px solid rgba(28,26,22,.2); border-radius: 8px; padding: .5rem; background: #fff; max-width: 420px; }
+.lb-dp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .3rem; }
+.lb-dp-head button { border: 0; background: none; padding: .3rem; cursor: pointer; }
+.lb-dp-head button:disabled { opacity: .25; cursor: default; }
+.lb-dp-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+.lb-dp-d { border: 1px solid transparent; border-radius: 6px; padding: 4px 0 2px; font: inherit; font-size: .85rem; line-height: 1.1; min-height: 2.4em; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.lb-dp-d small { font-size: .6rem; }
+.lb-dp-d.on { background: #e6f2ea; color: #1d5b34; }
+.lb-dp-d.on:hover { border-color: #1d5b34; }
+.lb-dp-d.off { background: #eee; color: #9a9a9a; cursor: not-allowed; }
+.lb-dp-d.full { background: #f3e3e0; color: #9a6a62; cursor: not-allowed; }
+.lb-dp-d.sel { background: #1d5b34; color: #fff; }
+.lb-dp-legend { font-size: .75rem; opacity: .75; margin: .3rem 0 0; }
+.lb-cal-d.full { background: #f3e3e0; color: #9a6a62; }
+.lb-cal-d small { display: block; font-size: .55rem; line-height: 1; }
+.lb-bookbox-grid select option:disabled { color: #bbb; }
