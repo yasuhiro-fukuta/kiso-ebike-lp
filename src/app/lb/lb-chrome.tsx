@@ -36,15 +36,18 @@ export function LbNav({ lang = "en" }: { lang?: Lang }) {
   const jaHref = `${base}/ja`;
   return (
     <nav className="lp-nav">
-      <Link
-        href={ja ? jaHref : enHref}
-        className="brand"
-        style={{ textDecoration: "none", color: "inherit" }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/logo-mark.png" alt="" className="brand-mark" />
-        Luggage Bus <span>Nakasendo</span>
-      </Link>
+      <div className="brand-stack">
+        <Link
+          href={ja ? jaHref : enHref}
+          className="brand"
+          style={{ textDecoration: "none", color: "inherit" }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/assets/logo-mark.png" alt="" className="brand-mark" />
+          Luggage Bus <span>Nakasendo</span>
+        </Link>
+        <span className="powered-by">Powered by キソライド</span>
+      </div>
       <div className="nav-right">
         <div className="lang-switch">
           <Link href={enHref} className={ja ? "" : "on"}>
@@ -144,6 +147,7 @@ export function LbFooter({ lang = "en" }: { lang?: Lang }) {
           {ja ? "オンラインで申し込み · お支払いで予約確定" : "Book online · confirmed when you pay"}
         </span>
       </div>
+      <p className="foot-powered">Powered by キソライド</p>
     </footer>
   );
 }
