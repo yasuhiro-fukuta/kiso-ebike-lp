@@ -8,7 +8,7 @@ import {
   Leaf,
   Mountain,
   Lightbulb,
-  MessageCircle,
+  CreditCard,
 } from "lucide-react";
 import {
   GOOGLE_MAPS_URL,
@@ -23,8 +23,8 @@ export default function JaRentalPage() {
     <div className="lp">
       <SiteNav lang="ja" />
 
-      <FloatBook href="/ja/book?s=rental">
-        <MessageCircle size={18} /> WhatsAppで予約
+      <FloatBook href="/ja/rental/book">
+        <CreditCard size={18} /> その場で予約・決済
       </FloatBook>
 
       {/* PAGE HEAD */}
@@ -134,40 +134,40 @@ export default function JaRentalPage() {
       {/* ご利用の流れ */}
       <section className="drop-sec" id="how">
         <div className="drop-inner">
-          <span className="eyebrow">ご利用の流れ · やりとりはWhatsApp</span>
+          <span className="eyebrow">ご利用の流れ · オンラインで予約、やり取り不要</span>
           <h2>
             店舗もカウンターもなし。<em>スマホだけで5ステップ。</em>
           </h2>
           <p>
-            バイクのほうがあなたの場所に来て、ゴールした場所で待っています。その間のやりとりは、すべてWhatsAppで完結します。
+            バイクのほうがあなたの場所に来て、ゴールした場所で待っています。予約とお支払いはオンラインで、その後のご案内はすべてメールで届きます。
           </p>
           <div className="drop-steps cols5">
             <div className="drop-step">
               <div className="dnum">1</div>
               <h3>前日までに予約</h3>
               <p>
-                ご利用の前日までに、WhatsAppで日付・人数・出発したい場所を送ってください。
+                前日23時までに、オンラインで日付を選んでください。空いている台数が出るので、出発・到着の場所を選んでお支払いまで完了します。
               </p>
             </div>
             <div className="drop-step">
               <div className="dnum">2</div>
               <h3>当日朝、自転車をご用意</h3>
               <p>
-                予約が確定したら決済リンクをお送りします。前日までにお支払いください。お支払い後に同意書の画面が開き、送信するとメールで鍵番号が届きます。当日9時までに、指定の場所に自転車を用意しておきます。
+                お支払いの時点で予約確定、確認メールが届きます。メール内の同意書を送ると、メールで鍵番号が届きます。当日9時までに、指定の場所に自転車を用意しておきます。
               </p>
             </div>
             <div className="drop-step">
               <div className="dnum">3</div>
               <h3>朝、1通で全部届く</h3>
               <p>
-                当日の朝、置き場所の写真・地図ピン・返却場所を1通でお送りします。使い方は<Link href="/ja/ride">当日ガイド</Link>に全部あるので、返信を待たずに出発できます。
+                当日の朝、置き場所の写真・地図ピン・返却場所を1通のメールでお送りします。使い方は<Link href="/ja/ride">当日ガイド</Link>に全部あるので、返信を待たずに出発できます。
               </p>
             </div>
             <div className="drop-step">
               <div className="dnum">4</div>
               <h3>施錠して写真を送信</h3>
               <p>
-                走り終えたら、指定した場所（出発地と違っていてもOK）に施錠して、写真を撮ってWhatsAppで送ってください。
+                走り終えたら、指定した場所（出発地と違っていてもOK）に施錠して、写真を撮って確認メールへの返信で送ってください。
               </p>
             </div>
             <div className="drop-step">
@@ -242,22 +242,20 @@ export default function JaRentalPage() {
 
       {/* HOW TO BOOK */}
       <section className="booking" id="book">
-        <span className="eyebrow">予約方法 · WhatsApp</span>
+        <span className="eyebrow">予約方法 · オンラインで即予約</span>
         <h2>
-          メッセージひとつで、<em>バイクはあなたのもの。</em>
+          日付を選んで払えば、<em>バイクはあなたのもの。</em>
         </h2>
         <p>
-          ご利用の前日までに、日付・人数・出発したい場所を送ってください。台数を確認して折り返します。予約確定時に決済リンクをお送りするので、前日までにお支払いください。お支払い後に同意書を送ると、メールで鍵番号が届きます。当日の朝、置き場所と返却場所を1通でお送りします。キャンセルは、利用日の3日前までなら全額返金、3日前を過ぎてから前日までは半額返金、当日は返金なし（雨天でも同じ）です。ご利用時間は原則9:00〜18:00です。それより早く・遅く使いたい場合は、お気軽にご相談ください。毎週月曜日は定休です。
+          ご利用の前日23時までに、オンラインで日付を選び、空いている台数を見てお支払いください。その場で予約確定、確認メールが届きます。メール内の同意書を送ると、メールで鍵番号が届きます。当日の朝、置き場所と返却場所を1通のメールでお送りします。キャンセルは、利用日の3日前までなら全額返金、3日前を過ぎてから前日までは半額返金、当日は返金なし（雨天でも同じ）です。ご利用時間は原則9:00〜18:00です。それより早く・遅く使いたい場合は、お気軽にご相談ください。毎週月曜日は定休です。
         </p>
 
         <div className="square-embed">
           <a
-            href="/ja/book?s=rental"
+            href="/ja/rental/book"
             className="booking-cta"
-            target="_blank"
-            rel="noopener noreferrer"
           >
-            <MessageCircle size={18} /> WhatsAppで予約
+            <CreditCard size={18} /> その場で予約・決済
           </a>
         </div>
 
@@ -287,7 +285,7 @@ export default function JaRentalPage() {
         <details className="faq-item">
           <summary>受け取り・返却はどこで?</summary>
           <p>
-            お好きな場所で。妻籠〜野尻のエリア内ならご希望の場所にお届けします。走り終えたら、エリア内の好きな場所（出発地と違ってもOK）に施錠して、写真をWhatsAppで送ってください。当日の夜に回収します。戻ってこなければいけない店舗はありません。
+            お好きな場所で。妻籠〜野尻のエリア内ならご希望の場所にお届けします。走り終えたら、エリア内の好きな場所（出発地と違ってもOK）に施錠して、写真を確認メールへの返信で送ってください。当日の夜に回収します。戻ってこなければいけない店舗はありません。
           </p>
         </details>
         <details className="faq-item">
