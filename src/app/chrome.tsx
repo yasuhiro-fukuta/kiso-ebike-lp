@@ -235,18 +235,21 @@ export function SiteNav({ lang = "en" }: { lang?: Lang }) {
   return (
     <>
       <nav className="lp-nav">
-        <Link
-          href={lang === "ja" ? "/ja" : "/"}
-          className="brand"
-          style={{ textDecoration: "none", color: "inherit" }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/assets/kiso-ride-logo-white.png"
-            alt={lang === "ja" ? "キソライド" : "Kiso Ride"}
-            className="brand-logo"
-          />
-        </Link>
+        <div className="brand-stack">
+          <Link
+            href={lang === "ja" ? "/ja" : "/"}
+            className="brand"
+            style={{ textDecoration: "none", color: "inherit" }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/kiso-ride-logo-white.png"
+              alt={lang === "ja" ? "キソライド" : "Kiso Ride"}
+              className="brand-logo"
+            />
+          </Link>
+          <span className="powered-by">Powered by キソライド</span>
+        </div>
         <div className="nav-right">
           <ShareButton lang={lang} />
           <div className="lang-switch">
@@ -565,6 +568,7 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
             : "Book on WhatsApp · pay when you book (card or PayPay)"}
         </span>
       </div>
+      <p className="foot-powered">Powered by キソライド</p>
     </footer>
   );
 }
