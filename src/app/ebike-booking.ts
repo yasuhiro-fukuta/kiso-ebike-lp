@@ -29,6 +29,8 @@ export const SPOTS: { id: string; en: string; ja: string }[] = [
   { id: "other", en: "Other spot in the area (reply to your confirmation email with the place)", ja: "エリア内のその他の場所（確認メールへの返信で場所をお知らせください）" },
 ];
 export const spot = (id: string) => SPOTS.find((s) => s.id === id) ?? null;
+/** Spot label in the guest's language; falls back to the stored English name. */
+export const spotLabel = (id: string | undefined, fallback: string, lang: Lang) => (id && spot(id)?.[lang]) || fallback;
 
 /** Japan-time today / tomorrow and whether it is already 23:00 or later. */
 export function jstNow(now = Date.now()) {
@@ -82,4 +84,4 @@ export function quote(
   return { ok: true, large, small, bikes, total: bikes * PRICE_PER_BIKE };
 }
 
-export const yen = (n: number) => `¥${n.toLocaleString("en-US")}`;
+export const yen = (n: number) => `¥${String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;

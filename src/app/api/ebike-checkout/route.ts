@@ -69,6 +69,8 @@ export async function POST(req: NextRequest) {
       small: String(q.small),
       start: s.en,
       finish: f.en,
+      start_id: s.id,
+      finish_id: f.id,
       name,
       email,
       lang,

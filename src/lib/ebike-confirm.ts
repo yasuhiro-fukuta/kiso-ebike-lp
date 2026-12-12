@@ -3,7 +3,7 @@
  *  Without them nothing is sent and the page still shows the confirmation.
  *  "Sent" is remembered on the Stripe PaymentIntent (metadata confirm_mail=1), so reloads never resend. */
 import nodemailer from "nodemailer";
-import { CANCEL_POLICY, CONSENT_FORM_URL, HOURS, SIZE_LABEL, yen, type Lang } from "../app/ebike-booking";
+import { CANCEL_POLICY, CONSENT_FORM_URL, HOURS, SIZE_LABEL, spotLabel, yen, type Lang } from "../app/ebike-booking";
 import { stripe } from "./ebike-stock";
 
 export type PaidBooking = {
@@ -30,16 +30,17 @@ export async function loadPaidBooking(sessionId: string | undefined): Promise<Pa
   const s = await stripe(`/checkout/sessions/${sessionId}?${params}`, key).catch(() => null);
   if (!s || s.payment_status !== "paid" || s.metadata?.service !== "ebike_rental") return null;
   const m = s.metadata as Record<string, string>;
+  const lang: Lang = m.lang === "ja" ? "ja" : "en";
   const pi = s.payment_intent && typeof s.payment_intent === "object" ? s.payment_intent : null;
   return {
     sessionId,
     paymentIntent: pi?.id ?? String(s.payment_intent ?? ""),
-    lang: m.lang === "ja" ? "ja" : "en",
+    lang,
     date: m.date,
     large: Number(m.large) || 0,
     small: Number(m.small) || 0,
-    start: m.start,
-    finish: m.finish,
+    start: spotLabel(m.start_id, m.start, lang),
+    finish: spotLabel(m.finish_id, m.finish, lang),
     name: m.name || s.customer_details?.name || "",
     email: s.customer_details?.email || m.email,
     total: Number(s.amount_total) || 0,
