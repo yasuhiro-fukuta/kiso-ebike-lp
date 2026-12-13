@@ -29,7 +29,7 @@ export default function CancelButton({ lang, b, t, refund }: { lang: Lang; b: st
 
   if (state === "done")
     return (
-      <p>
+      <p className="bk-ok" role="status">
         <strong>
           {ja
             ? `キャンセルしました。返金額は ${yen(refunded)} です。確認メールをお送りしました。`
@@ -44,7 +44,7 @@ export default function CancelButton({ lang, b, t, refund }: { lang: Lang; b: st
         {state === "busy" ? (ja ? "処理しています…" : "Cancelling…") : ja ? "キャンセルする" : "Cancel this booking"}
       </button>
       {state === "error" && (
-        <p className="order-error">
+        <p className="bk-msg">
           {ja ? "キャンセルできませんでした。確認メールにご返信ください。" : "We couldn't cancel online. Please reply to your confirmation email."}
         </p>
       )}

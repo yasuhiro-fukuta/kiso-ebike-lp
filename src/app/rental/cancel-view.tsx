@@ -12,7 +12,7 @@ export async function EbikeCancelView({ lang, b, t }: { lang: Lang; b?: string; 
   return (
     <div className="lp">
       <SiteNav lang={lang} />
-      <header className="page-head">
+      <header className="page-head bk-head">
         <span className="eyebrow">{ja ? "ご予約のキャンセル" : "Cancel your booking"}</span>
         <h1>
           {!v
@@ -31,7 +31,7 @@ export async function EbikeCancelView({ lang, b, t }: { lang: Lang; b?: string; 
       </header>
 
       {v && (
-        <section className="mini-sec">
+        <section className="bk-sec">
           <div className="lb-table-wrap">
             <table className="lb-table lb-compare">
               <tbody>

@@ -16,7 +16,7 @@ export async function EbikeBookedView({ lang, sessionId }: { lang: Lang; session
   return (
     <div className="lp">
       <SiteNav lang={lang} />
-      <header className="page-head">
+      <header className="page-head bk-head">
         <span className="eyebrow">{ja ? "ご予約" : "Your booking"}</span>
         <h1>
           {b
@@ -35,7 +35,7 @@ export async function EbikeBookedView({ lang, sessionId }: { lang: Lang; session
       </header>
 
       {b && (
-        <section className="mini-sec">
+        <section className="bk-sec">
           <div className="lb-table-wrap">
             <table className="lb-table lb-compare">
               <tbody>

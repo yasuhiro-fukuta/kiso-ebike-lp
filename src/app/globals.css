@@ -2158,3 +2158,5 @@ figure.season-cell .season-tag {
 .bk-card .booking-cta[aria-disabled="true"]:hover { transform: none; background: #a99f8f; color: var(--paper); }
 .bk-note { font-size: .9em; color: #4a443a; margin: 0; }
 .bk-sec .booking-alt a { color: var(--rust); border-bottom-color: rgba(181,83,42,.4); }
+.bk-ok { margin: 1rem 0 0; padding: .8rem 1rem; border-radius: 8px; background: #e8f3ea; color: #24452b; border: 1px solid #b7d6bd; }
+.bk-sec .bk-msg { margin-top: 1rem; }
