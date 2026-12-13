@@ -167,6 +167,7 @@ export function LbFooter({ lang = "en" }: { lang?: Lang }) {
             <a href={PHONE_TEL}>
               <Phone size={14} /> {PHONE}
             </a>
+            <Link href={href("cancel")}>{ja ? "キャンセルの依頼" : "Cancel a booking"}</Link>
             <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
               <Instagram size={14} /> Instagram
             </a>

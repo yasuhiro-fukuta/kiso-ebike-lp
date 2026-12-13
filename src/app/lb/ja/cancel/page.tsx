@@ -1,0 +1,11 @@
+import type { Metadata } from "next";
+import { CancelView } from "../../cancel-view";
+
+export const metadata: Metadata = {
+  title: "キャンセルの依頼 — ラゲッジバス中山道",
+  alternates: { canonical: "/ja/cancel", languages: { en: "/cancel", ja: "/ja/cancel" } },
+};
+
+export default function Page() {
+  return <CancelView lang="ja" />;
+}

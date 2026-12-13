@@ -41,8 +41,8 @@ export async function BookedView({ lang, sessionId }: { lang: Lang; sessionId?: 
               ? "お支払いありがとうございます。領収書はメールで届きます。"
               : "Thank you for your payment. Your receipt is on its way by email."
             : ja
-              ? "確定のお知らせはWhatsAppでお送りします。しばらくしても届かないときは、下のWhatsAppからご連絡ください。"
-              : "We'll confirm on WhatsApp. If you don't hear from us soon, message us below."}
+              ? "お支払いが確認できしだい、この画面が「予約が確定しました」に変わります。少し待ってから再読み込みしてください。"
+              : "Once we see your payment, this page changes to \"confirmed\". Please reload in a moment."}
         </p>
       </header>
 
@@ -107,8 +107,9 @@ export async function BookedView({ lang, sessionId }: { lang: Lang; sessionId?: 
         <p className="drop-note">
           <CheckCircle2 size={14} />{" "}
           {ja
-            ? `キャンセル:${CANCEL_POLICY.ja}急ぎはWhatsAppでお電話ください(+81 90-3839-2354)。`
-            : `Cancellation: ${CANCEL_POLICY.en} Urgent? Call us on WhatsApp: +81 90-3839-2354.`}
+            ? `キャンセル:${CANCEL_POLICY.ja}急ぎはお電話ください(+81 90-3839-2354、WhatsApp通話可)。`
+            : `Cancellation: ${CANCEL_POLICY.en} Urgent? Call us: +81 90-3839-2354 (WhatsApp calls OK).`}{" "}
+          <a href="cancel">{ja ? "キャンセルの依頼はこちら" : "Request a cancellation"}</a>
         </p>
       </section>
 

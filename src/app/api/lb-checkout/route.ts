@@ -3,11 +3,11 @@
  *  and each day is capped at DAY_CAPACITY bags (all runs together), counted from
  *  paid bookings in Stripe + the manual bookings in the LBN運行管理 sheet.
  *  Needs STRIPE_SECRET_KEY (a restricted key: Checkout Sessions write,
- *  PaymentIntents read). Without it the API answers 503 and the form falls back to WhatsApp. */
+ *  PaymentIntents read). Without it the API answers 503. */
 import { NextResponse, type NextRequest } from "next/server";
-import { quoteLb } from "../../lb-booking";
-import { loadAvailability } from "../../lb-capacity-server";
-import { roomFor } from "../../lb-availability";
+import { decodeReq } from "../../../lib/lb-request";
+import { reqSigOk, alreadyPaid } from "../../../lib/lb-sign";
+import { checkReq } from "../../../lib/lb-check";
 import { CANCEL_POLICY } from "../../luggage-bus";
 
 type Lang = "en" | "ja";
@@ -34,18 +34,23 @@ export async function POST(req: NextRequest) {
   if (!key) return NextResponse.json({ fallback: true }, { status: 503 });
 
   const body = await req.json().catch(() => ({}));
-  const lang: Lang = body.lang === "ja" ? "ja" : "en";
+  // 2026-12-13 社長の機能一覧：正式予約・決済は、こちらが受けたときに送る支払いリンク（署名つき）からだけ。
+  const code = typeof body.r === "string" ? body.r : "";
+  const r = decodeReq(code);
+  if (!r || !reqSigOk(code, typeof body.s === "string" ? body.s : ""))
+    return NextResponse.json({ error: "This payment link is not valid. / このお支払いリンクは使えません。" }, { status: 403 });
+  const lang: Lang = r.lang;
   const ja = lang === "ja";
   const input = {
-    name: String(body.name ?? "").slice(0, 80),
-    date: String(body.date ?? "").slice(0, 10),
-    from: String(body.from ?? ""),
-    to: String(body.to ?? ""),
-    bags: Number(body.bags ?? 0),
-    fromBooking: String(body.fromBooking ?? "").slice(0, 80),
-    toBooking: String(body.toBooking ?? "").slice(0, 80),
-    fromPlace: String(body.fromPlace ?? "").slice(0, 80),
-    toPlace: String(body.toPlace ?? "").slice(0, 80),
+    name: r.name,
+    date: r.date,
+    from: r.from,
+    to: r.to,
+    bags: r.bags,
+    fromBooking: r.fromBooking ?? "",
+    toBooking: r.toBooking ?? "",
+    fromPlace: r.fromPlace ?? "",
+    toPlace: r.toPlace ?? "",
   };
   if (body.agree !== true)
     return NextResponse.json(
@@ -54,27 +59,11 @@ export async function POST(req: NextRequest) {
     );
 
   try {
-    // Fresh numbers (no cache): closing days from the sheet + bags booked per day.
-    const av = await loadAvailability(key);
-    const q = quoteLb(input, lang, undefined, new Set(av.closed));
-    if (q.kind === "approval") return NextResponse.json({ approval: true });
-    if (q.kind === "error") return NextResponse.json({ error: q.message }, { status: 400 });
-    const left = roomFor(av, input.date, q.nextDay);
-    if (input.bags > left) {
-      return NextResponse.json(
-        {
-          error:
-            left <= 0
-              ? ja
-                ? "この日は満室です。別の日を選んでください。"
-                : "That day is full. Please choose another date."
-              : ja
-                ? `この日は残り${left}個です。個数を減らすか、別の日を選んでください。`
-                : `Only ${left} bag spaces left that day. Choose fewer bags or another date.`,
-        },
-        { status: 409 },
-      );
-    }
+    if (await alreadyPaid(key, r.id))
+      return NextResponse.json({ error: ja ? "このご予約はお支払い済みです。" : "This booking has already been paid." }, { status: 409 });
+    const check = await checkReq(r, key);
+    if (!check.ok) return NextResponse.json({ error: check.message }, { status: 409 });
+    const q = check.q;
 
     const host = (req.headers.get("host") ?? "").toLowerCase();
     const onLb = host.includes("luggagebusnakasendo.com");
@@ -96,6 +85,7 @@ export async function POST(req: NextRequest) {
       (q.nextDay ? (ja ? "(翌日のお届け)" : " (delivered the next day)") : "");
     const meta: Record<string, string> = {
       service: "luggage_bus",
+      req_id: r.id,
       date: input.date,
       run: q.run,
       from: q.from.label,
@@ -131,7 +121,7 @@ export async function POST(req: NextRequest) {
         : `Your booking is confirmed when you pay. ${CANCEL_POLICY.en} Station holding fees are paid on the spot.`,
     );
     p.set("success_url", `${origin}${base}${jaPath}/booked?session_id={CHECKOUT_SESSION_ID}`);
-    p.set("cancel_url", `${origin}${base}${jaPath}`);
+    p.set("cancel_url", `${origin}${base}${jaPath}/pay?r=${code}&s=${body.s}`);
     for (const [k, v] of Object.entries(meta)) {
       p.set(`metadata[${k}]`, v);
       p.set(`payment_intent_data[metadata][${k}]`, v);
@@ -142,7 +132,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ url: session.url });
   } catch {
     return NextResponse.json(
-      { error: ja ? "決済画面を開けませんでした。WhatsAppでお申し込みください。" : "We couldn't open the payment page. Please book on WhatsApp instead.", fallback: true },
+      { error: ja ? "決済画面を開けませんでした。少し待ってもう一度お試しください。" : "We couldn't open the payment page. Please try again in a moment." },
       { status: 502 },
     );
   }

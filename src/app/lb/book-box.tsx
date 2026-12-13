@@ -2,7 +2,8 @@
 
 import { PriceTag } from "./price-tag";
 import { useEffect, useRef, useState } from "react";
-import { CreditCard, ShieldCheck } from "lucide-react";
+import { Mail, Copy, ShieldCheck } from "lucide-react";
+import { encodeReq, newReqId, requestMail, mailtoHref, LB_MAIL } from "../../lib/lb-request";
 import {
   LB_CHOICE_GROUPS,
   JR_STATIONS,
@@ -16,7 +17,6 @@ import {
   DROP_BY,
   SEASON_START,
   SEASON_END,
-  CANCEL_POLICY,
   CANCEL_SHORT,
   holdNotes,
 } from "../luggage-bus";
@@ -141,9 +141,12 @@ export function LbBookBox({ lang, preset }: { lang: Lang; preset?: LbPreset | nu
     toInn: "",
   });
   const [err, setErr] = useState<string | null>(null);
-  const [agree, setAgree] = useState(false);
-  const [paying, setPaying] = useState(false);
-  // The server said "not instant after all" (capacity, closed day, etc.): we can't take it on that day.
+  const [sending, setSending] = useState(false);
+  const [tried, setTried] = useState(false);
+  // The mail we opened (kept so the guest can copy it if no mail app opened).
+  const [sent, setSent] = useState<{ subject: string; body: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+  // The server said "not bookable after all" (capacity, closed day, etc.).
   const [forceWa, setForceWa] = useState(false);
   const boxRef = useRef<HTMLElement>(null);
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -198,13 +201,14 @@ export function LbBookBox({ lang, preset }: { lang: Lang; preset?: LbPreset | nu
   useEffect(() => {
     if (v.date && room > 0 && bags > room) setV((cur) => ({ ...cur, bags: String(room) }));
   }, [v.date, room, bags]);
-  // 2026-11-25: no env switch any more — every instant quote is paid and confirmed on the spot.
+  // 2026-12-13 社長の機能一覧：予約はGmailで依頼（本文は自動で入る）→受けたら支払いリンクを返す。
   const instant = q.kind === "instant" && !forceWa;
-  // What still stops the pay button, in one short line.
+  const missingName = instant && !v.name.trim();
+  // What still stops the request, in one short line.
   const missing: string | null = instant
-    ? agree
-      ? null
-      : ja ? "上の同意にチェックを入れてください。" : "Please tick the box above to agree."
+    ? missingName
+      ? ja ? "お名前を入れてください。" : "Please enter your name."
+      : null
     : !v.date
       ? ja ? "日付を選んでください。" : "Please choose a date."
       : !fp
@@ -213,46 +217,67 @@ export function LbBookBox({ lang, preset }: { lang: Lang; preset?: LbPreset | nu
           ? ja ? "受け取る場所を選んでください。" : "Please choose where you collect them."
           : q.kind === "error"
             ? q.message
-            : forceWa
-              ? null
-              : ja ? "この日は受け付けできません。別の日を選んでください。" : "We can't take this booking on that day. Please choose another date.";
+            : ja ? "この日は受け付けできません。別の日を選んでください。" : "We can't take this booking on that day. Please choose another date.";
   const fromInnAsk = !!fp && !fp.place && fp.pos !== null;
   const toInnAsk = !!tp && !tp.place && tp.pos !== null;
   const fromBookingAsk = needsInnBooking(v.from);
   const toBookingAsk = needsInnBooking(v.to);
 
-  const pay = async () => {
+  const request = async () => {
+    if (sending) return;
+    if (!instant || missingName || !est || q.kind !== "instant") {
+      setTried(true);
+      return;
+    }
     setErr(null);
-    setPaying(true);
+    setSending(true);
+    const r = {
+      id: newReqId(),
+      lang,
+      date: v.date,
+      from: v.from,
+      to: v.to,
+      bags,
+      name: v.name.trim(),
+      fromBooking: v.fromBooking.trim() || undefined,
+      toBooking: v.toBooking.trim() || undefined,
+      fromPlace: v.fromInn.trim() || undefined,
+      toPlace: v.toInn.trim() || undefined,
+    };
+    // Tell our inbox first (it carries the ready-made acceptance reply), then open the guest's mail app.
     try {
-      const res = await fetch("/api/lb-checkout", {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 5000);
+      const res = await fetch("/api/lb-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          lang,
-          name: v.name,
-          date: v.date,
-          from: v.from,
-          to: v.to,
-          bags,
-          fromBooking: v.fromBooking,
-          toBooking: v.toBooking,
-          fromPlace: v.fromInn,
-          toPlace: v.toInn,
-          agree,
-        }),
+        body: JSON.stringify({ r: encodeReq(r) }),
+        signal: ctl.signal,
       });
-      const j = await res.json().catch(() => ({}));
-      if (j.url) {
-        window.location.href = j.url;
+      clearTimeout(timer);
+      if (res.status === 409) {
+        const j = await res.json().catch(() => ({}));
+        setForceWa(true);
+        setErr(j.error ?? (ja ? "この日は受け付けできません。別の日を選んでください。" : "We can't take this booking on that day. Please choose another date."));
+        setSending(false);
         return;
       }
-      if (j.fallback || j.approval) setForceWa(true);
-      setErr(j.error ?? (ja ? "この日は受け付けできません。別の日を選んでください。" : "We can't take this booking on that day. Please choose another date."));
     } catch {
-      setErr(ja ? "通信できませんでした。もう一度お試しください。" : "Connection failed. Please try again.");
+      /* our copy failed: the guest's own mail still reaches us */
     }
-    setPaying(false);
+    const mail = requestMail(r, { total: est.total, list: est.list, nextDay });
+    setSent(mail);
+    setSending(false);
+    window.location.href = mailtoHref(mail);
+  };
+  const copy = async () => {
+    if (!sent) return;
+    try {
+      await navigator.clipboard.writeText(`${LB_MAIL}\n${sent.subject}\n\n${sent.body}`);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (
@@ -316,7 +341,7 @@ export function LbBookBox({ lang, preset }: { lang: Lang; preset?: LbPreset | nu
             <input id="lbb-to-booking" type="text" value={v.toBooking} onChange={set("toBooking")} />
           </label>
         )}
-        <label className="wide">
+        <label className={`wide${tried && missingName ? " lb-missing" : ""}`}>
           <span>{ja ? "氏名" : "Your name"}</span>
           <input id="lbb-name" type="text" value={v.name} onChange={set("name")} autoComplete="name" />
         </label>
@@ -357,28 +382,25 @@ export function LbBookBox({ lang, preset }: { lang: Lang; preset?: LbPreset | nu
 
       {err && <p className="book-error" role="alert">{err}</p>}
 
-      <label className="lb-agree">
-          <input id="lbb-agree" type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />{" "}
-          <span>
-            {ja ? "キャンセルポリシーと補償に同意します:" : "I agree to the cancellation policy and compensation terms: "}
-            {CANCEL_POLICY[lang]}{" "}
-            {ja
-              ? `補償は荷物1個あたり最大${yen(LB_COMPENSATION_YEN)}、お一人あたり最大${yen(LB_COMPENSATION_PERSON_YEN)}。`
-              : `Compensation up to ${yen(LB_COMPENSATION_YEN)} per bag and ${yen(LB_COMPENSATION_PERSON_YEN)} per person.`}
-          </span>
-        </label>
-
       <div className="lb-bookbox-actions">
-        <button type="button" className="stay-cta book-pay" disabled={paying || !agree || !instant} onClick={pay}>
-          <CreditCard size={16} />{" "}
-          {paying
-            ? ja ? "決済画面を開いています…" : "Opening payment…"
-            : instant && est
-              ? ja ? `${yen(est.total)}をカードで支払って予約を確定` : `Pay ${yen(est.total)} by card and confirm`
-              : ja ? "カードで支払って予約を確定" : "Pay by card and confirm"}
+        <button type="button" className="stay-cta book-pay" onClick={request} aria-disabled={!instant || missingName || sending}>
+          <Mail size={16} /> {sending ? (ja ? "メールを開いています…" : "Opening your mail…") : ja ? "Gmailで予約を依頼する" : "Send a booking request by email"}
         </button>
       </div>
-      {missing && <p className="book-hint">{missing}</p>}
+      {missing && tried ? <p className="lb-msg" role="alert">{missing}</p> : missing ? <p className="book-hint">{missing}</p> : null}
+      <p className="book-hint">
+        {ja
+          ? "メールが開き、本文は入った状態になります。そのまま送信してください。空きを確かめて、お支払いのリンクをメールでお送りします（原則6時間以内）。お支払いで予約が確定します。"
+          : "Your mail app opens with everything filled in. Just send it. We check the day and email you a payment link (usually within 6 hours). Your booking is confirmed when you pay."}
+      </p>
+      {sent && (
+        <p className="book-hint">
+          {ja ? `メールが開かないときは、宛先 ${LB_MAIL} に本文を貼って送ってください。` : `If no mail app opened, paste the text into a mail to ${LB_MAIL}.`}{" "}
+          <button type="button" className="lb-linkbtn" onClick={copy}>
+            <Copy size={13} /> {copied ? (ja ? "コピーしました" : "Copied") : ja ? "宛先と本文をコピー" : "Copy address and text"}
+          </button>
+        </p>
+      )}
       <p className="lb-bookbox-trust">
         <ShieldCheck size={14} />{" "}
         {ja

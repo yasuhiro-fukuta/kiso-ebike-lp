@@ -1,0 +1,104 @@
+"use client";
+
+import { useState } from "react";
+import { Mail, Copy } from "lucide-react";
+import { CANCEL_POLICY } from "../luggage-bus";
+import { jstNow } from "../lb-booking";
+import { cancelMail, lbCancelRefund, mailtoHref, LB_MAIL } from "../../lib/lb-request";
+
+/** Cancellation request: the guest fills a few boxes, we open their mail app with the mail written. */
+export function LbCancelForm({ lang }: { lang: "en" | "ja" }) {
+  const ja = lang === "ja";
+  const [v, setV] = useState({ date: "", name: "", route: "", bags: "", reason: "" });
+  const [tried, setTried] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: e.target.value });
+
+  const today = jstNow().today;
+  const refund = v.date ? lbCancelRefund(v.date, today) : null;
+  const refundText =
+    refund === "full"
+      ? ja ? "全額返金（7日前まで）" : "Full refund (7 or more days before)"
+      : refund === "none"
+        ? ja ? "返金なし（6日前から当日）" : "No refund (6 days before or later)"
+        : refund === "past"
+          ? ja ? "利用日を過ぎています" : "The date has passed"
+          : "";
+  const missing = [
+    !v.date && (ja ? "日付を入れてください" : "Enter the date"),
+    !v.name.trim() && (ja ? "予約のお名前を入れてください" : "Enter the name on the booking"),
+  ].filter(Boolean) as string[];
+  const mail = cancelMail(lang, v, refundText);
+
+  const send = () => {
+    if (missing.length) {
+      setTried(true);
+      return;
+    }
+    setSent(true);
+    window.location.href = mailtoHref(mail);
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(`${LB_MAIL}\n${mail.subject}\n\n${mail.body}`);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <div className="lb-req-card">
+      <label className={`lb-req-field${tried && !v.date ? " lb-missing" : ""}`}>
+        <span>{ja ? "日付（荷物を置く日）" : "Date (the day you leave your bags)"}</span>
+        <input type="date" value={v.date} onChange={set("date")} />
+      </label>
+      <label className={`lb-req-field${tried && !v.name.trim() ? " lb-missing" : ""}`}>
+        <span>{ja ? "予約のお名前" : "Name on the booking"}</span>
+        <input value={v.name} onChange={set("name")} autoComplete="name" />
+      </label>
+      <label className="lb-req-field">
+        <span>{ja ? "区間（わかれば）" : "Route (if you know it)"}</span>
+        <input value={v.route} onChange={set("route")} placeholder={ja ? "例：南木曽駅 → 奈良井駅" : "e.g. Nagiso Station → Narai Station"} />
+      </label>
+      <label className="lb-req-field">
+        <span>{ja ? "個数（わかれば）" : "Bags (if you know)"}</span>
+        <input inputMode="numeric" value={v.bags} onChange={set("bags")} />
+      </label>
+      <label className="lb-req-field">
+        <span>{ja ? "理由（任意）" : "Reason (optional)"}</span>
+        <input value={v.reason} onChange={set("reason")} />
+      </label>
+      {refundText && (
+        <p className="lb-req-refund">
+          {ja ? "返金の目安：" : "Expected refund: "}
+          <strong>{refundText}</strong>
+        </p>
+      )}
+      <p className="lb-req-small">{CANCEL_POLICY[lang]}</p>
+      {tried && missing.length > 0 && (
+        <div className="lb-msg" role="alert">
+          {ja ? "あと少しです：" : "Almost there:"}
+          <ul>{missing.map((m) => <li key={m}>{m}</li>)}</ul>
+        </div>
+      )}
+      <button type="button" className="stay-cta book-pay" onClick={send} aria-disabled={missing.length > 0}>
+        <Mail size={16} /> {ja ? "Gmailでキャンセル依頼を送る" : "Send the cancellation request by email"}
+      </button>
+      <p className="lb-req-small">
+        {ja
+          ? "メールが開き、本文は入った状態になります。そのまま送信してください。キャンセルの完了と返金額をメールでお知らせします。"
+          : "Your mail app opens with everything filled in. Just send it. We'll email you when the cancellation and refund are done."}
+      </p>
+      {sent && (
+        <p className="lb-req-small">
+          {ja ? `メールが開かないときは、宛先 ${LB_MAIL} に本文を貼って送ってください。` : `If no mail app opened, paste the text into a mail to ${LB_MAIL}.`}{" "}
+          <button type="button" className="lb-linkbtn" onClick={copy}>
+            <Copy size={13} /> {copied ? (ja ? "コピーしました" : "Copied") : ja ? "宛先と本文をコピー" : "Copy address and text"}
+          </button>
+        </p>
+      )}
+    </div>
+  );
+}
