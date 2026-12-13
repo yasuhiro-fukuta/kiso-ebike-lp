@@ -5,7 +5,6 @@ import { CreditCard, Mail } from "lucide-react";
 import { SiteNav, SiteFooter } from "../chrome";
 import {
   CANCEL_POLICY,
-  FLEET,
   HOURS,
   PRICE_PER_BIKE,
   SIZE_LABEL,
@@ -74,9 +73,29 @@ export default function EbikeBookForm({ lang }: { lang: Lang }) {
   const bikes = large + small;
   const total = bikes * PRICE_PER_BIKE;
   const soldOut = free !== null && free.large + free.small === 0;
-  const canPay = !!free && bikes > 0 && name.trim() !== "" && /\S+@\S+\.\S+/.test(email) && agree && !busy;
+  const [tried, setTried] = useState(false);
+  const emailOk = /\S+@\S+\.\S+/.test(email);
+  const missing = {
+    bikes: bikes === 0,
+    name: name.trim() === "",
+    email: !emailOk,
+    agree: !agree,
+  };
+  const missingList = [
+    missing.bikes && t("Choose at least 1 bike", "自転車を1台以上選んでください"),
+    missing.name && t("Enter your name", "お名前を入れてください"),
+    missing.email && (email.trim() === "" ? t("Enter your email", "メールを入れてください") : t("Check your email address", "メールアドレスの形を確かめてください")),
+    missing.agree && t("Tick the cancellation policy box", "キャンセルポリシーの同意にチェックしてください"),
+  ].filter(Boolean) as string[];
+  const ready = !!free && missingList.length === 0;
+  const bad = (k: keyof typeof missing) => (tried && missing[k] ? " bk-missing" : "");
 
   async function pay() {
+    if (busy) return;
+    if (!ready) {
+      setTried(true);
+      return;
+    }
     setErr(null);
     setBusy(true);
     try {
@@ -101,14 +120,15 @@ export default function EbikeBookForm({ lang }: { lang: Lang }) {
   const counter = (size: Size, value: number, set: (n: number) => void) => {
     const max = free ? free[size] : 0;
     return (
-      <label className="lb-field">
+      <label className={"bk-field" + bad("bikes")}>
         <span>
-          {SIZE_LABEL[size][lang]} — {free ? t(`${max} free`, `空き ${max}台`) : t(`up to ${FLEET[size]}`, `最大${FLEET[size]}台`)}
+          {SIZE_LABEL[size][lang]}
+          <small>{t(`${max} free`, `空き ${max}台`)}</small>
         </span>
-        <select value={value} onChange={(e) => set(Number(e.target.value))} disabled={!free || max === 0}>
+        <select value={value} onChange={(e) => set(Number(e.target.value))} disabled={max === 0}>
           {Array.from({ length: max + 1 }, (_, i) => (
             <option key={i} value={i}>
-              {i}
+              {t(`${i} bike${i === 1 ? "" : "s"}`, `${i}台`)}
             </option>
           ))}
         </select>
@@ -117,7 +137,7 @@ export default function EbikeBookForm({ lang }: { lang: Lang }) {
   };
 
   const spotSelect = (value: string, set: (v: string) => void, label: string) => (
-    <label className="lb-field">
+    <label className="bk-field">
       <span>{label}</span>
       <select value={value} onChange={(e) => set(e.target.value)}>
         {SPOTS.map((s) => (
@@ -132,7 +152,7 @@ export default function EbikeBookForm({ lang }: { lang: Lang }) {
   return (
     <div className="lp">
       <SiteNav lang={lang} />
-      <header className="page-head">
+      <header className="page-head bk-head">
         <span className="eyebrow">{t("E-bike rental · Book online", "E-bikeレンタル · オンライン予約")}</span>
         <h1>{t("Pick a date, see what's free, book in one go.", "日付を選んで、空きを見て、その場で予約。")}</h1>
         <p>
@@ -143,42 +163,60 @@ export default function EbikeBookForm({ lang }: { lang: Lang }) {
         </p>
       </header>
 
-      <section className="mini-sec">
-        <div className="lb-form" style={{ display: "grid", gap: "1rem", maxWidth: 560 }}>
-          <label className="lb-field">
+      <section className="bk-sec">
+        <div className="bk-card">
+          <label className="bk-field">
             <span>{t("Date", "日付")}</span>
             <input type="date" value={date} min={jstNow().tomorrow} onChange={(e) => setDate(e.target.value)} />
           </label>
 
-          {checking && <p>{t("Checking availability…", "空き状況を確かめています…")}</p>}
-          {closed && <p className="order-error">{closed}</p>}
-          {soldOut && <p className="order-error">{t("All bikes are booked on that day. Please try another date.", "この日は満車です。別の日をお選びください。")}</p>}
+          {!date && <p className="bk-info">{t("Choose a date first — free bikes for that day appear here.", "まず日付を選んでください。その日の空き台数が出ます。")}</p>}
+          {checking && <p className="bk-info">{t("Checking availability…", "空き状況を確かめています…")}</p>}
+          {closed && <p className="bk-msg">{closed}</p>}
+          {soldOut && <p className="bk-msg">{t("All bikes are booked on that day. Please try another date.", "この日は満車です。別の日をお選びください。")}</p>}
 
           {free && !soldOut && (
             <>
-              {counter("large", large, setLarge)}
-              {counter("small", small, setSmall)}
-              {spotSelect(start, setStart, t("Start (we bring the bikes here)", "出発（ここに自転車をお届けします）"))}
-              {spotSelect(finish, setFinish, t("Finish (leave the bikes here)", "到着（ここに置いて終わり）"))}
-              <label className="lb-field">
+              <div className="bk-row">
+                {counter("large", large, setLarge)}
+                {counter("small", small, setSmall)}
+              </div>
+              <div className="bk-row">
+                {spotSelect(start, setStart, t("Start (we bring the bikes here)", "出発（ここに自転車をお届けします）"))}
+                {spotSelect(finish, setFinish, t("Finish (leave the bikes here)", "到着（ここに置いて終わり）"))}
+              </div>
+              <label className={"bk-field" + bad("name")}>
                 <span>{t("Name", "お名前")}</span>
-                <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+                <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder={t("e.g. Alex Smith", "例：山田 太郎")} />
               </label>
-              <label className="lb-field">
-                <span>{t("Email (your confirmation goes here)", "メール（確認メールが届きます）")}</span>
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+              <label className={"bk-field" + bad("email")}>
+                <span>
+                  {t("Email", "メール")}
+                  <small>{t("your confirmation goes here", "確認メールが届きます")}</small>
+                </span>
+                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" />
               </label>
-              <p>
+              <p className="bk-total">
                 <strong>{t("Total", "合計")}: {yen(total)}</strong> {bikes > 0 && `(${bikes} × ${yen(PRICE_PER_BIKE)})`}
               </p>
-              <label style={{ display: "flex", gap: ".5rem", alignItems: "flex-start" }}>
+              <label className={"bk-agree" + bad("agree")}>
                 <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
                 <span>{t(`I agree to the cancellation policy: ${CANCEL_POLICY.en}`, `キャンセルポリシーに同意します：${CANCEL_POLICY.ja}`)}</span>
               </label>
-              <button type="button" className="booking-cta" onClick={pay} disabled={!canPay}>
+              {tried && missingList.length > 0 && (
+                <div className="bk-msg" role="alert">
+                  {t("Almost there — please fix:", "あと少しです。次を入れてください：")}
+                  <ul>
+                    {missingList.map((m) => (
+                      <li key={m}>{m}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <button type="button" className="booking-cta" onClick={pay} aria-disabled={!ready || busy}>
                 <CreditCard size={18} /> {busy ? t("Opening payment…", "決済画面を開いています…") : t(`Book and pay ${yen(total)}`, `${yen(total)}を支払って予約する`)}
               </button>
-              <p style={{ fontSize: ".9em" }}>
+              <p className="bk-note">
                 {t(
                   "After paying: send the short consent form and your lock code arrives by email. On the morning of your ride we email you where the bikes are.",
                   "お支払いのあと：同意書フォームを送ると鍵の番号がメールで届きます。当日の朝、自転車の置き場所をメールでお知らせします。",
@@ -187,7 +225,7 @@ export default function EbikeBookForm({ lang }: { lang: Lang }) {
             </>
           )}
 
-          {err && <p className="order-error">{err}</p>}
+          {err && <p className="bk-msg">{err}</p>}
         </div>
 
         <p className="booking-alt">
