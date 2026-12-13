@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { CalendarCheck, ArrowRight } from "lucide-react";
 import { LbNav, LbFooter, LbFloat, useLb } from "./lb-chrome";
-import { LbPlanner } from "./lb-planner";
+import { LbBookBox } from "./book-box";
 import { LbServiceCalendar } from "./lb-sections";
 import * as En from "./parts-en";
 import * as Ja from "./parts-ja";
@@ -45,7 +45,8 @@ function Body({ lang, section }: { lang: Lang; section: LbSection }) {
   const J = lang === "ja";
   switch (section) {
     case "book":
-      return <LbPlanner lang={lang} />;
+      // 2026-12-13 社長「二回日付を入れさせるのはなぜ？」：範囲チェッカーをやめ、予約の箱1つだけにする。
+      return <LbBookBox lang={lang} />;
     case "calendar":
       return <LbServiceCalendar lang={lang} />;
     case "faq": {

@@ -24,6 +24,7 @@ import { quoteLb, needsInnBooking, jstNow } from "../lb-booking";
 import { MAX_FARE_BAGS } from "../luggage-bus";
 import { roomFor } from "../lb-availability";
 import { useLbAvailability } from "./use-availability";
+import { LB_TRIP_PRESETS, presetPoint, type TripPreset } from "../lb-presets";
 import { LbDatePicker } from "./lb-date-picker";
 import { LB_COMPENSATION_YEN, LB_COMPENSATION_PERSON_YEN } from "../lb-config";
 
@@ -162,6 +163,15 @@ export function LbBookBox({ lang, preset }: { lang: Lang; preset?: LbPreset | nu
     boxRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [preset]);
 
+  // よくある行程（旧・範囲チェッカーから移した）：押すと区間だけ入る。2日以上の行程は1日目を入れる。
+  const [presetId, setPresetId] = useState<string | null>(null);
+  const applyPreset = (p: TripPreset) => {
+    const first = [...p.legs].sort((a, b) => a.day - b.day)[0];
+    setV((cur) => ({ ...cur, from: presetPoint(first.from)[lang], to: presetPoint(first.to)[lang] }));
+    setPresetId(p.id);
+  };
+  const presetMulti = !!presetId && (LB_TRIP_PRESETS.find((p) => p.id === presetId)?.legs.length ?? 1) > 1;
+
   const { av } = useLbAvailability();
   const fp = findPoint(v.from);
   const tp = findPoint(v.to);
@@ -283,6 +293,31 @@ export function LbBookBox({ lang, preset }: { lang: Lang; preset?: LbPreset | nu
   return (
     <section className="lb-bookbox" id="book-box" aria-label={ja ? "予約" : "Booking"} ref={boxRef}>
       <h2>{ja ? "日付と駅を選ぶと、金額がすぐ出ます。" : "Pick a date and your stops. See the price at once."}</h2>
+      <div className="lb-presets" role="group" aria-label={ja ? "よくある行程" : "Common trips"}>
+        <p className="lb-presets-title">{ja ? "よくある行程から選んで、直すだけ:" : "Start from a common trip, then adjust:"}</p>
+        <div className="lb-presets-row">
+          {LB_TRIP_PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className={`lb-preset${presetId === p.id ? " on" : ""}`}
+              aria-pressed={presetId === p.id}
+              onClick={() => applyPreset(p)}
+            >
+              <b>{p.title[lang]}</b>
+              <small>{p.note[lang]}</small>
+            </button>
+          ))}
+        </div>
+        {presetMulti && (
+          <p className="book-hint">
+            {ja
+              ? "2日以上の行程は、1日目の区間を入れました。2日目は、1日目の依頼を送ったあとに同じように依頼してください。"
+              : "For a trip of 2 days or more, we filled in day 1. Send day 2 as a separate request afterwards."}
+          </p>
+        )}
+      </div>
+
       <div className="lb-bookbox-grid">
         <div className="lbb-field wide">
           <span>{ja ? "日付(荷物を置く日)" : "Date (the day you leave your bags)"}</span>
