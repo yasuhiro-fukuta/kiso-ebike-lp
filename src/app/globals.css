@@ -2130,3 +2130,33 @@ figure.season-cell .season-tag {
 .lb-cal-d { display: inline-block; min-width: 1.6em; padding: 2px 0; border-radius: 4px; }
 .lb-cal-d.on { background: #e6f2ea; color: #1d5b34; }
 .lb-cal-d.off { background: #eee; color: #999; text-decoration: line-through; }
+
+/* E-BIKE BOOKING FORM (/rental/book) — white card so fields stand out from the paper background */
+.bk-sec { padding: 0 clamp(1.5rem, 5vw, 4rem) clamp(3rem, 6vw, 5rem); max-width: 1100px; margin: 0 auto; }
+.page-head.bk-head { padding-bottom: 1.5rem; }
+.bk-card { background: #fff; border: 1px solid var(--paper-deep); border-radius: 14px; padding: clamp(1.2rem, 3vw, 2rem); max-width: 620px; box-shadow: 0 6px 24px var(--shadow); display: grid; gap: 1.1rem; }
+.bk-field { display: grid; gap: .4rem; }
+.bk-field > span { font-weight: 600; font-size: .95rem; color: var(--ink); }
+.bk-field > span small { font-weight: 400; color: #6b6458; margin-left: .4rem; }
+.bk-field input, .bk-field select {
+  font: inherit; font-size: 1rem; color: var(--ink); background: #fbf8f2;
+  border: 1.5px solid #c9bea9; border-radius: 8px; padding: .7rem .85rem; width: 100%;
+}
+.bk-field input:focus, .bk-field select:focus { outline: none; border-color: var(--rust); box-shadow: 0 0 0 3px rgba(181,83,42,.18); background: #fff; }
+.bk-field select:disabled { opacity: .5; }
+.bk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 560px) { .bk-row { grid-template-columns: 1fr; } }
+.bk-missing input, .bk-missing select, .bk-agree.bk-missing { border-color: #c0392b !important; background: #fff5f3; }
+.bk-agree { display: flex; gap: .6rem; align-items: flex-start; border: 1.5px solid transparent; border-radius: 8px; padding: .5rem; }
+.bk-agree input { width: 1.2rem; height: 1.2rem; margin-top: .2rem; accent-color: var(--rust); flex: none; }
+.bk-total { font-size: 1.15rem; margin: 0; }
+.bk-msg { margin: 0; padding: .7rem .9rem; border-radius: 8px; background: #fdecea; color: #8e2a1e; border: 1px solid #f1b8ae; font-size: .95rem; }
+.bk-msg ul { margin: .3rem 0 0 1.2rem; padding: 0; }
+.bk-info { margin: 0; color: #6b6458; }
+.bk-card .booking-cta { justify-content: center; width: 100%; }
+.bk-card .booking-cta[aria-disabled="true"] { background: #b9b0a2; }
+.bk-card .booking-cta[aria-disabled="true"]:hover { transform: none; background: #a99f8f; color: var(--paper); }
+.bk-note { font-size: .9em; color: #4a443a; margin: 0; }
+.bk-sec .booking-alt a { color: var(--rust); border-bottom-color: rgba(181,83,42,.4); }
+.bk-ok { margin: 1rem 0 0; padding: .8rem 1rem; border-radius: 8px; background: #e8f3ea; color: #24452b; border: 1px solid #b7d6bd; }
+.bk-sec .bk-msg { margin-top: 1rem; }
