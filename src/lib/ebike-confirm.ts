@@ -5,6 +5,7 @@
 import nodemailer from "nodemailer";
 import { CANCEL_POLICY, CONSENT_FORM_URL, HOURS, SIZE_LABEL, spotLabel, yen, type Lang } from "../app/ebike-booking";
 import { stripe } from "./ebike-stock";
+import { cancelUrl } from "./ebike-cancel";
 
 export type PaidBooking = {
   sessionId: string;
@@ -19,10 +20,11 @@ export type PaidBooking = {
   email: string;
   total: number;
   alreadyMailed: boolean;
+  cancelLink: string;
 };
 
 /** Read a Checkout Session; returns the booking only when Stripe says it is paid. */
-export async function loadPaidBooking(sessionId: string | undefined): Promise<PaidBooking | null> {
+export async function loadPaidBooking(sessionId: string | undefined, origin = "https://nakasendo-ebike.com"): Promise<PaidBooking | null> {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key || !sessionId || !/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return null;
   const params = new URLSearchParams();
@@ -45,6 +47,7 @@ export async function loadPaidBooking(sessionId: string | undefined): Promise<Pa
     email: s.customer_details?.email || m.email,
     total: Number(s.amount_total) || 0,
     alreadyMailed: pi?.metadata?.confirm_mail === "1",
+    cancelLink: cancelUrl(origin, pi?.id ?? String(s.payment_intent ?? ""), lang),
   };
 }
 
@@ -79,7 +82,8 @@ ${CONSENT_FORM_URL}
 
 ■ キャンセル
 ${CANCEL_POLICY.ja}
-キャンセル・変更はこのメールにご返信ください。
+キャンセルはこちら（返金額が出て、その場で返金されます）：${b.cancelLink}
+日付などの変更はこのメールにご返信ください。
 
 テキストのご返信は原則6時間以内です。当日のお急ぎはお電話ください（+81 90-3839-2354、WhatsApp通話可）。
 
@@ -111,7 +115,8 @@ Route guide: https://nakasendo-ebike.com/navi
 
 CANCELLATION
 ${CANCEL_POLICY.en}
-To cancel or change, just reply to this email.
+To cancel (you see your refund and get it right away): ${b.cancelLink}
+To change the date or details, just reply to this email.
 
 We usually reply to text within 6 hours. Urgent on the day? Call us: +81 90-3839-2354 (WhatsApp call OK).
 

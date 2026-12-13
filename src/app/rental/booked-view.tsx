@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { CheckCircle2, FileSignature, Mail } from "lucide-react";
 import { SiteNav, SiteFooter } from "../chrome";
 import { CONSENT_FORM_URL, HOURS, SIZE_LABEL, yen, type Lang } from "../ebike-booking";
@@ -8,7 +9,8 @@ import { PHONE, PHONE_TEL, SUPPORT_MAILTO } from "../site";
  *  and sends the confirmation email the first time it is shown. */
 export async function EbikeBookedView({ lang, sessionId }: { lang: Lang; sessionId?: string }) {
   const ja = lang === "ja";
-  const b = await loadPaidBooking(sessionId);
+  const host = (await headers()).get("host") ?? "nakasendo-ebike.com";
+  const b = await loadPaidBooking(sessionId, `https://${host}`);
   const mail = b ? await sendConfirmOnce(b) : "off";
 
   return (
@@ -64,6 +66,9 @@ export async function EbikeBookedView({ lang, sessionId }: { lang: Lang; session
             {ja
               ? "当日の朝、自転車の置き場所をメールでお知らせします。"
               : "On the morning of your ride, we email you where your bikes are."}
+          </p>
+          <p style={{ fontSize: ".9em" }}>
+            <a href={b.cancelLink}>{ja ? "キャンセルはこちら（確認メールにも同じリンクがあります）" : "Need to cancel? Use this link (also in your confirmation email)"}</a>
           </p>
         </section>
       )}
