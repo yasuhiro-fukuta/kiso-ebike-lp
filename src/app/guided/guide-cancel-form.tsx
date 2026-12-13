@@ -1,0 +1,86 @@
+"use client";
+
+import { useState } from "react";
+import { Mail, Copy } from "lucide-react";
+import { SiteNav, SiteFooter } from "../chrome";
+import { TOURS, GUIDE_CANCEL_POLICY } from "../guide-booking";
+import { jstNow, type Lang } from "../ebike-booking";
+import { guideCancelMail, guideRefund, mailtoGuide, GUIDE_MAIL } from "../../lib/guide-request";
+
+/** Cancellation request for a guided tour: a few boxes, then the guest's mail app opens filled in. */
+export default function GuideCancelForm({ lang }: { lang: Lang }) {
+  const ja = lang === "ja";
+  const [v, setV] = useState({ date: "", name: "", tour: "downhill", reason: "" });
+  const [tried, setTried] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const refund = v.date ? guideRefund(v.date, jstNow().today) : null;
+  const refundText =
+    refund === "full" ? (ja ? "全額返金（3日前まで）" : "Full refund (3+ days before)")
+    : refund === "half" ? (ja ? "半額返金（2日前〜前日）" : "Half refund (1–2 days before)")
+    : refund === "none" ? (ja ? "返金なし（当日）" : "No refund (on the day)")
+    : refund === "past" ? (ja ? "ツアーの日を過ぎています" : "The tour date has passed")
+    : "";
+  const missing = [!v.date && (ja ? "日付を入れてください" : "Enter the date"), !v.name.trim() && (ja ? "予約のお名前を入れてください" : "Enter the name on the booking")].filter(Boolean) as string[];
+  const mail = guideCancelMail(lang, v, refundText);
+  const send = () => {
+    if (missing.length) return setTried(true);
+    setSent(true);
+    window.location.href = mailtoGuide(mail);
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(`${GUIDE_MAIL}\n${mail.subject}\n\n${mail.body}`);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+  return (
+    <div className="lp">
+      <SiteNav lang={lang} />
+      <header className="page-head bk-head">
+        <h1>{ja ? "ガイドツアーのキャンセル依頼" : "Cancel a guided tour"}</h1>
+        <p>{ja ? "日付とお名前を入れて、メールで送るだけです。" : "Enter the date and your name, then send it by email."}</p>
+      </header>
+      <section className="bk-sec">
+        <div className="bk-card">
+          <label className={`bk-field${tried && !v.date ? " bk-missing" : ""}`}>
+            <span>{ja ? "ツアーの日付" : "Tour date"}</span>
+            <input type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} />
+          </label>
+          <label className={`bk-field${tried && !v.name.trim() ? " bk-missing" : ""}`}>
+            <span>{ja ? "予約のお名前" : "Name on the booking"}</span>
+            <input value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} autoComplete="name" />
+          </label>
+          <label className="bk-field">
+            <span>{ja ? "ツアー" : "Tour"}</span>
+            <select value={v.tour} onChange={(e) => setV({ ...v, tour: e.target.value })}>
+              {TOURS.map((x) => <option key={x.id} value={x.id}>{x.name[lang]}</option>)}
+            </select>
+          </label>
+          <label className="bk-field">
+            <span>{ja ? "理由（任意）" : "Reason (optional)"}</span>
+            <input value={v.reason} onChange={(e) => setV({ ...v, reason: e.target.value })} />
+          </label>
+          {refundText && <p className="bk-total">{ja ? "返金の目安：" : "Expected refund: "}<strong>{refundText}</strong></p>}
+          <p className="bk-note">{GUIDE_CANCEL_POLICY[lang]}</p>
+          {tried && missing.length > 0 && (
+            <div className="bk-msg" role="alert">{ja ? "あと少しです：" : "Almost there:"}<ul>{missing.map((m) => <li key={m}>{m}</li>)}</ul></div>
+          )}
+          <button type="button" className="booking-cta" onClick={send} aria-disabled={missing.length > 0}>
+            <Mail size={18} /> {ja ? "Gmailでキャンセル依頼を送る" : "Send the cancellation request by email"}
+          </button>
+          <p className="bk-note">{ja ? "メールが開き、本文は入った状態になります。そのまま送信してください。" : "Your mail app opens with everything filled in. Just send it."}</p>
+          {sent && (
+            <p className="bk-note">
+              {ja ? `メールが開かないときは、宛先 ${GUIDE_MAIL} に本文を貼って送ってください。` : `If no mail app opened, paste the text into a mail to ${GUIDE_MAIL}.`}{" "}
+              <button type="button" className="bk-linkbtn" onClick={copy}><Copy size={13} /> {copied ? (ja ? "コピーしました" : "Copied") : ja ? "宛先と本文をコピー" : "Copy address and text"}</button>
+            </p>
+          )}
+        </div>
+      </section>
+      <SiteFooter lang={lang} />
+    </div>
+  );
+}

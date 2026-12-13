@@ -59,13 +59,36 @@ async function pendingUsed(key: string, date: string): Promise<Used> {
   return used;
 }
 
+/** Bikes a guided tour uses that day (paid, plus checkouts open in the last 31 minutes).
+ *  2026-12-13: guided tours ride the same fleet, so rentals must see them too. */
+async function guideBikes(key: string, date: string): Promise<number> {
+  let n = 0;
+  const q = `metadata['service']:'guide_tour' AND metadata['date']:'${date}' AND status:'succeeded'`;
+  const params = new URLSearchParams({ query: q, limit: "100" });
+  params.append("expand[]", "data.latest_charge");
+  const r = await stripe(`/payment_intents/search?${params}`, key);
+  for (const pi of r.data ?? []) {
+    const ch = pi.latest_charge;
+    if (ch && typeof ch === "object" && ch.refunded) continue;
+    if (pi.metadata?.cancelled === "1") continue;
+    n += Number(pi.metadata?.bikes ?? 0) || 0;
+  }
+  const since = Math.floor(Date.now() / 1000) - 31 * 60;
+  const s = await stripe(`/checkout/sessions?${new URLSearchParams({ status: "open", limit: "100", "created[gte]": String(since) })}`, key);
+  for (const x of s.data ?? []) if (x.metadata?.service === "guide_tour" && x.metadata?.date === date) n += Number(x.metadata?.bikes ?? 0) || 0;
+  return n;
+}
+
 /** Bikes still free on the date, per size. Throws if Stripe can't be read. */
 export async function freeBikes(key: string, date: string): Promise<Used> {
-  const [paid, pending] = await Promise.all([paidUsed(key, date), pendingUsed(key, date)]);
+  const [paid, pending, guide] = await Promise.all([paidUsed(key, date), pendingUsed(key, date), guideBikes(key, date)]);
   const held: Used = { large: 0, small: 0 };
   for (const h of EBIKE_HOLDS) if (h.date === date) { held.large += h.large; held.small += h.small; }
-  return {
-    large: Math.max(0, FLEET.large - paid.large - pending.large - held.large),
-    small: Math.max(0, FLEET.small - paid.small - pending.small - held.small),
-  };
+  let large = FLEET.large - paid.large - pending.large - held.large;
+  let small = FLEET.small - paid.small - pending.small - held.small;
+  // Guided riders take the big bikes first, then the small ones.
+  const fromLarge = Math.min(Math.max(0, large), guide);
+  large -= fromLarge;
+  small -= guide - fromLarge;
+  return { large: Math.max(0, large), small: Math.max(0, small) };
 }
