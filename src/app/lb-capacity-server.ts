@@ -109,7 +109,13 @@ async function stripeUsedOnce(stripe: Stripe, used: Record<string, number>, expa
       const ch = typeof pi.latest_charge === "object" && pi.latest_charge ? pi.latest_charge : null;
       if (ch && (ch.refunded || (ch.amount_refunded ?? 0) >= (pi.amount_received ?? pi.amount ?? Infinity))) continue;
       const m = pi.metadata ?? {};
-      addBooking(used, m.date ?? "", Number(m.bags ?? 0) || 0, m.delivery === "next_day");
+      if (m.legs) {
+        // 2026-12-13: 何日分も1回で払う予約。「日付|個数|翌日届け」を ; でつないだもの。
+        for (const part of m.legs.split(";")) {
+          const [d, b, nd] = part.split("|");
+          addBooking(used, d ?? "", Number(b ?? 0) || 0, nd === "1");
+        }
+      } else addBooking(used, m.date ?? "", Number(m.bags ?? 0) || 0, m.delivery === "next_day");
     }
     if (!r.has_more) break;
     page = r.next_page;

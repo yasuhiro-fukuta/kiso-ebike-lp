@@ -36,7 +36,8 @@ export async function PayView({ lang, r, s }: { lang: Lang; r?: string; s?: stri
     head = ja ? "内容を確かめて、お支払いください。" : "Check the details and pay.";
     note = ja ? "お支払いの時点で予約が確定します。" : "Your booking is confirmed when you pay.";
   }
-  const q = check && check.ok ? check.q : null;
+  const c = check && check.ok ? check : null;
+  const multi = (req?.legs.length ?? 0) > 1;
 
   return (
     <div className="lp lbx lbx-page">
@@ -51,32 +52,39 @@ export async function PayView({ lang, r, s }: { lang: Lang; r?: string; s?: stri
             <table className="lb-table lb-compare">
               <tbody>
                 <tr><th scope="row">{ja ? "受付番号" : "Request no."}</th><td className="us">{req.id}</td></tr>
-                <tr><th scope="row">{ja ? "日付" : "Date"}</th><td className="us">{req.date}</td></tr>
-                <tr><th scope="row">{ja ? "預ける" : "Drop off"}</th><td className="us">{req.from}{req.fromPlace ? `（${req.fromPlace}）` : ""}</td></tr>
-                <tr><th scope="row">{ja ? "受け取る" : "Collect"}</th><td className="us">{req.to}{req.toPlace ? `（${req.toPlace}）` : ""}</td></tr>
-                <tr><th scope="row">{ja ? "個数" : "Bags"}</th><td className="us">{req.bags}</td></tr>
                 <tr><th scope="row">{ja ? "氏名" : "Name"}</th><td className="us">{req.name}</td></tr>
-                {q && (
-                  <tr>
-                    <th scope="row">{ja ? "届く時刻" : "Arrives"}</th>
-                    <td className="us">
-                      {q.nextDay ? (ja ? `翌日の${ARRIVE_BY}まで` : `By ${ARRIVE_BY} the next day`) : ja ? `当日の${ARRIVE_BY}まで` : `By ${ARRIVE_BY} the same day`}
-                    </td>
-                  </tr>
-                )}
-                {q && (
+                <tr><th scope="row">{ja ? "個数" : "Bags"}</th><td className="us">{req.bags}</td></tr>
+                {req.legs.map((l, i) => {
+                  const q = c?.qs[i];
+                  return (
+                    <tr key={i}>
+                      <th scope="row">{multi ? (ja ? `${i + 1}日目 ${l.date}` : `Day ${i + 1}: ${l.date}`) : ja ? `日付 ${l.date}` : `Date ${l.date}`}</th>
+                      <td className="us">
+                        {l.from}{l.fromPlace ? `（${l.fromPlace}）` : ""} → {l.to}{l.toPlace ? `（${l.toPlace}）` : ""}
+                        {q && (
+                          <>
+                            <br />
+                            {q.nextDay ? (ja ? `翌日の${ARRIVE_BY}までに届く` : `Arrives by ${ARRIVE_BY} the next day`) : ja ? `当日の${ARRIVE_BY}までに届く` : `Arrives by ${ARRIVE_BY} the same day`}
+                            {" · "}{yenText(q.total)}
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {c && (
                   <tr>
                     <th scope="row">{ja ? "お支払い" : "Price"}</th>
                     <td className="us">
-                      <strong>{yenText(q.total)}</strong>
-                      {q.list > q.total && <> <s>{yenText(q.list)}</s>{ja ? "（オープンキャンペーン価格）" : " (opening campaign price)"}</>}
+                      <strong>{yenText(c.total)}</strong>
+                      {c.list > c.total && <> <s>{yenText(c.list)}</s>{ja ? "（オープンキャンペーン価格）" : " (opening campaign price)"}</>}
                     </td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
-          {q && r && s && <LbPayButton lang={l} r={r} s={s} total={q.total} />}
+          {c && r && s && <LbPayButton lang={l} r={r} s={s} total={c.total} />}
         </main>
       )}
       <LbFooter lang={l} />

@@ -41,17 +41,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "This payment link is not valid. / このお支払いリンクは使えません。" }, { status: 403 });
   const lang: Lang = r.lang;
   const ja = lang === "ja";
-  const input = {
-    name: r.name,
-    date: r.date,
-    from: r.from,
-    to: r.to,
-    bags: r.bags,
-    fromBooking: r.fromBooking ?? "",
-    toBooking: r.toBooking ?? "",
-    fromPlace: r.fromPlace ?? "",
-    toPlace: r.toPlace ?? "",
-  };
   if (body.agree !== true)
     return NextResponse.json(
       { error: ja ? "キャンセルポリシーと補償への同意にチェックを入れてください。" : "Please tick the box to agree to the cancellation policy and compensation terms." },
@@ -63,7 +52,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: ja ? "このご予約はお支払い済みです。" : "This booking has already been paid." }, { status: 409 });
     const check = await checkReq(r, key);
     if (!check.ok) return NextResponse.json({ error: check.message }, { status: 409 });
-    const q = check.q;
+    const qs = check.qs;
+    const multi = r.legs.length > 1;
 
     const host = (req.headers.get("host") ?? "").toLowerCase();
     const onLb = host.includes("luggagebusnakasendo.com");
@@ -71,47 +61,66 @@ export async function POST(req: NextRequest) {
     const base = onLb ? "" : "/lb";
     const jaPath = ja ? "/ja" : "";
 
-    const name = ja
-      ? `ラゲッジバス ${input.date} ${q.from.label} → ${q.to.label} 荷物${input.bags}個`
-      : `Luggage Bus ${input.date}: ${q.from.label} → ${q.to.label}, ${input.bags} bag${input.bags > 1 ? "s" : ""}`;
-    const description =
-      q.parts.map((p) => `${p[lang]} ¥${p.yen.toLocaleString("en-US")}`).join(" + ") +
-      // Opening campaign (2026-11-25): we charge the campaign price (q.total).
-      (q.list > q.total
-        ? ja
-          ? `(オープンキャンペーン価格・定価 ¥${q.list.toLocaleString("en-US")})`
-          : ` (opening campaign price; regular ¥${q.list.toLocaleString("en-US")})`
-        : "") +
-      (q.nextDay ? (ja ? "(翌日のお届け)" : " (delivered the next day)") : "");
+    const legName = (i: number) => {
+      const q = qs[i];
+      const d = r.legs[i].date;
+      return ja
+        ? `ラゲッジバス ${multi ? `${i + 1}日目 ` : ""}${d} ${q.from.label} → ${q.to.label} 荷物${r.bags}個`
+        : `Luggage Bus ${multi ? `day ${i + 1} ` : ""}${d}: ${q.from.label} → ${q.to.label}, ${r.bags} bag${r.bags > 1 ? "s" : ""}`;
+    };
+    const legDesc = (i: number) => {
+      const q = qs[i];
+      return (
+        q.parts.map((p) => `${p[lang]} ¥${p.yen.toLocaleString("en-US")}`).join(" + ") +
+        (q.list > q.total
+          ? ja
+            ? `(オープンキャンペーン価格・定価 ¥${q.list.toLocaleString("en-US")})`
+            : ` (opening campaign price; regular ¥${q.list.toLocaleString("en-US")})`
+          : "") +
+        (q.nextDay ? (ja ? "(翌日のお届け)" : " (delivered the next day)") : "")
+      );
+    };
     const meta: Record<string, string> = {
       service: "luggage_bus",
       req_id: r.id,
-      date: input.date,
-      run: q.run,
-      from: q.from.label,
-      to: q.to.label,
-      bags: String(input.bags),
-      name: input.name,
+      date: r.legs[0].date,
+      run: qs[0].run,
+      from: qs[0].from.label,
+      to: qs[0].to.label,
+      bags: String(r.bags),
+      name: r.name,
       lang,
+      // 全日分の空き台数を数えるための一覧（日付|個数|翌日届け）。lb-capacity-server が読む。
+      legs: r.legs.map((l, i) => `${l.date}|${r.bags}|${qs[i].nextDay ? 1 : 0}`).join(";"),
     };
-    // Names the inn reservations are under: we contact both inns ahead (2026-11-20).
-    if (input.fromBooking.trim()) meta.from_inn_booking_name = input.fromBooking.trim();
-    if (input.toBooking.trim()) meta.to_inn_booking_name = input.toBooking.trim();
-    if (input.fromPlace.trim()) meta.from_place_name = input.fromPlace.trim();
-    if (input.toPlace.trim()) meta.to_place_name = input.toPlace.trim();
+    r.legs.forEach((l, i) => {
+      const k = `d${i + 1}_`;
+      if (multi) {
+        meta[`${k}date`] = l.date;
+        meta[`${k}from`] = qs[i].from.label;
+        meta[`${k}to`] = qs[i].to.label;
+      }
+      if (l.fromBooking) meta[multi ? `${k}from_inn_booking` : "from_inn_booking_name"] = l.fromBooking;
+      if (l.toBooking) meta[multi ? `${k}to_inn_booking` : "to_inn_booking_name"] = l.toBooking;
+      if (l.fromPlace) meta[multi ? `${k}from_place` : "from_place_name"] = l.fromPlace;
+      if (l.toPlace) meta[multi ? `${k}to_place` : "to_place_name"] = l.toPlace;
+    });
     meta.agreed_cancel_policy = "7d_free_then_100";
-    meta.list_price_jpy = String(q.list);
-    meta.charged_price_jpy = String(q.total);
-    if (q.nextDay) meta.delivery = "next_day";
+    meta.list_price_jpy = String(check.list);
+    meta.charged_price_jpy = String(check.total);
+    if (!multi && qs[0].nextDay) meta.delivery = "next_day";
+    const name = multi ? (ja ? `ラゲッジバス ${r.legs.length}日分 荷物${r.bags}個` : `Luggage Bus, ${r.legs.length} days, ${r.bags} bags`) : legName(0);
 
     const p = new URLSearchParams();
     p.set("mode", "payment");
     p.set("locale", ja ? "ja" : "en");
-    p.set("line_items[0][quantity]", "1");
-    p.set("line_items[0][price_data][currency]", "jpy");
-    p.set("line_items[0][price_data][unit_amount]", String(q.total));
-    p.set("line_items[0][price_data][product_data][name]", name);
-    p.set("line_items[0][price_data][product_data][description]", description);
+    qs.forEach((q, i) => {
+      p.set(`line_items[${i}][quantity]`, "1");
+      p.set(`line_items[${i}][price_data][currency]`, "jpy");
+      p.set(`line_items[${i}][price_data][unit_amount]`, String(q.total));
+      p.set(`line_items[${i}][price_data][product_data][name]`, legName(i));
+      p.set(`line_items[${i}][price_data][product_data][description]`, legDesc(i));
+    });
     p.set("phone_number_collection[enabled]", "true");
     p.set("expires_at", String(Math.floor(Date.now() / 1000) + 30 * 60));
     p.set(

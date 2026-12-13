@@ -7,20 +7,21 @@
 export type Lang = "en" | "ja";
 export const LB_MAIL = "ravnicaguild@gmail.com";
 
-/** Everything we need to rebuild the booking later (the pay link carries this). */
-export type LbReq = {
-  id: string;
-  lang: Lang;
+/** One day of the trip. */
+export type LbLeg = {
   date: string;
   from: string;
   to: string;
-  bags: number;
-  name: string;
   fromBooking?: string;
   toBooking?: string;
   fromPlace?: string;
   toPlace?: string;
 };
+
+/** Everything we need to rebuild the booking later (the pay link carries this).
+ *  2026-12-13 社長「二日目を予約することができなくなりましたが？」：1件の依頼に何日分でも入る。 */
+export type LbReq = { id: string; lang: Lang; name: string; bags: number; legs: LbLeg[] };
+export const LB_MAX_DAYS = 7;
 
 const b64urlEncode = (s: string) => {
   const bytes = new TextEncoder().encode(s);
@@ -34,34 +35,36 @@ const b64urlDecode = (s: string) => {
 };
 
 export function encodeReq(r: LbReq): string {
-  const o: Record<string, unknown> = { i: r.id, l: r.lang, d: r.date, f: r.from, t: r.to, b: r.bags, n: r.name };
-  if (r.fromBooking) o.fb = r.fromBooking;
-  if (r.toBooking) o.tb = r.toBooking;
-  if (r.fromPlace) o.fp = r.fromPlace;
-  if (r.toPlace) o.tp = r.toPlace;
-  return b64urlEncode(JSON.stringify(o));
+  const g = r.legs.map((l) => {
+    const o: Record<string, string> = { d: l.date, f: l.from, t: l.to };
+    if (l.fromBooking) o.fb = l.fromBooking;
+    if (l.toBooking) o.tb = l.toBooking;
+    if (l.fromPlace) o.fp = l.fromPlace;
+    if (l.toPlace) o.tp = l.toPlace;
+    return o;
+  });
+  return b64urlEncode(JSON.stringify({ i: r.id, l: r.lang, n: r.name, b: r.bags, g }));
 }
 
 export function decodeReq(code: string | undefined | null): LbReq | null {
-  if (!code || code.length > 2000 || !/^[A-Za-z0-9_-]+$/.test(code)) return null;
+  if (!code || code.length > 6000 || !/^[A-Za-z0-9_-]+$/.test(code)) return null;
   try {
     const o = JSON.parse(b64urlDecode(code));
     const s = (v: unknown, max = 80) => (typeof v === "string" ? v.slice(0, max) : "");
-    const r: LbReq = {
-      id: s(o.i, 20),
-      lang: o.l === "ja" ? "ja" : "en",
-      date: s(o.d, 10),
-      from: s(o.f),
-      to: s(o.t),
-      bags: Number(o.b),
-      name: s(o.n),
-      fromBooking: s(o.fb) || undefined,
-      toBooking: s(o.tb) || undefined,
-      fromPlace: s(o.fp) || undefined,
-      toPlace: s(o.tp) || undefined,
-    };
-    if (!/^LB-\d{4}-[A-Z0-9]{4}$/.test(r.id) || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) return null;
-    if (!Number.isInteger(r.bags) || r.bags < 1 || r.bags > 20 || !r.from || !r.to || !r.name) return null;
+    if (!Array.isArray(o.g) || o.g.length < 1 || o.g.length > LB_MAX_DAYS) return null;
+    const legs: LbLeg[] = o.g.map((x: Record<string, unknown>) => ({
+      date: s(x.d, 10),
+      from: s(x.f),
+      to: s(x.t),
+      fromBooking: s(x.fb) || undefined,
+      toBooking: s(x.tb) || undefined,
+      fromPlace: s(x.fp) || undefined,
+      toPlace: s(x.tp) || undefined,
+    }));
+    const r: LbReq = { id: s(o.i, 20), lang: o.l === "ja" ? "ja" : "en", name: s(o.n), bags: Number(o.b), legs };
+    if (!/^LB-\d{4}-[A-Z0-9]{4}$/.test(r.id) || !r.name) return null;
+    if (!Number.isInteger(r.bags) || r.bags < 1 || r.bags > 20) return null;
+    if (legs.some((l) => !/^\d{4}-\d{2}-\d{2}$/.test(l.date) || !l.from || !l.to)) return null;
     return r;
   } catch {
     return null;
@@ -84,14 +87,42 @@ export const yenText = (n: number) => `¥${String(Math.round(n)).replace(/\B(?=(
 
 const stop = (label: string, place?: string) => (place ? `${label}（${place}）` : label);
 
+export type LegPrice = { total: number; list: number; nextDay: boolean };
+
 /** The booking-request mail the guest sends from their own mail app (all filled in). */
-export function requestMail(r: LbReq, price: { total: number; list: number; nextDay: boolean }) {
+export function requestMail(r: LbReq, prices: LegPrice[]) {
   const ja = r.lang === "ja";
-  const from = stop(r.from, r.fromPlace);
-  const to = stop(r.to, r.toPlace);
+  const multi = r.legs.length > 1;
+  const total = prices.reduce((x, p) => x + p.total, 0);
+  const list = prices.reduce((x, p) => x + p.list, 0);
+  const first = r.legs[0];
+  const last = r.legs[r.legs.length - 1];
   const subject = ja
-    ? `【予約依頼】ラゲッジバス ${r.date} ${r.from} → ${r.to} 荷物${r.bags}個（${r.id}）`
-    : `Booking request: Luggage Bus ${r.date} ${r.from} → ${r.to}, ${r.bags} bag${r.bags > 1 ? "s" : ""} (${r.id})`;
+    ? `【予約依頼】ラゲッジバス ${first.date}${multi ? `〜${last.date}（${r.legs.length}日分）` : ` ${first.from} → ${first.to}`} 荷物${r.bags}個（${r.id}）`
+    : `Booking request: Luggage Bus ${first.date}${multi ? ` to ${last.date} (${r.legs.length} days)` : ` ${first.from} → ${first.to}`}, ${r.bags} bag${r.bags > 1 ? "s" : ""} (${r.id})`;
+  const legLines = r.legs.flatMap((l, i) => {
+    const p = prices[i];
+    const head = multi ? (ja ? `■ ${i + 1}日目 ${l.date}` : `■ Day ${i + 1}: ${l.date}`) : ja ? `日付（荷物を置く日）：${l.date}` : `Date (the day I leave my bags): ${l.date}`;
+    return ja
+      ? [
+          head,
+          `預ける場所：${stop(l.from, l.fromPlace)}`,
+          ...(l.fromBooking ? [`出発の宿の予約名：${l.fromBooking}`] : []),
+          `受け取る場所：${stop(l.to, l.toPlace)}`,
+          ...(l.toBooking ? [`届け先の宿の予約名：${l.toBooking}`] : []),
+          ...(p ? [`料金の目安：${yenText(p.total)}${p.list > p.total ? `（定価 ${yenText(p.list)}）` : ""}${p.nextDay ? "・翌日のお届け" : ""}`] : []),
+          "",
+        ]
+      : [
+          head,
+          `Drop off at: ${stop(l.from, l.fromPlace)}`,
+          ...(l.fromBooking ? [`Name on the departure inn booking: ${l.fromBooking}`] : []),
+          `Collect at: ${stop(l.to, l.toPlace)}`,
+          ...(l.toBooking ? [`Name on the destination inn booking: ${l.toBooking}`] : []),
+          ...(p ? [`Estimated price: ${yenText(p.total)}${p.list > p.total ? ` (regular ${yenText(p.list)})` : ""}${p.nextDay ? ", delivered the next day" : ""}`] : []),
+          "",
+        ];
+  });
   const lines = ja
     ? [
         "ラゲッジバス中山道 御中",
@@ -99,15 +130,11 @@ export function requestMail(r: LbReq, price: { total: number; list: number; next
         "下の内容で荷物運びをお願いします。",
         "",
         `受付番号：${r.id}`,
-        `日付（荷物を置く日）：${r.date}`,
-        `預ける場所：${from}`,
-        ...(r.fromBooking ? [`出発の宿の予約名：${r.fromBooking}`] : []),
-        `受け取る場所：${to}`,
-        ...(r.toBooking ? [`届け先の宿の予約名：${r.toBooking}`] : []),
-        `個数：${r.bags}個`,
         `氏名：${r.name}`,
-        `料金の目安：${yenText(price.total)}${price.list > price.total ? `（定価 ${yenText(price.list)}）` : ""}${price.nextDay ? "・翌日のお届け" : ""}`,
+        `個数：${r.bags}個`,
         "",
+        ...legLines,
+        ...(multi ? [`合計の目安：${yenText(total)}${list > total ? `（定価 ${yenText(list)}）` : ""}`, ""] : []),
         "（このまま送信してください。空きを確かめて、お支払いのリンクをメールでお送りします。お支払いで予約が確定します。）",
       ]
     : [
@@ -116,16 +143,12 @@ export function requestMail(r: LbReq, price: { total: number; list: number; next
         "I'd like to book luggage transfer as below.",
         "",
         `Request no.: ${r.id}`,
-        `Date (the day I leave my bags): ${r.date}`,
-        `Drop off at: ${from}`,
-        ...(r.fromBooking ? [`Name on the departure inn booking: ${r.fromBooking}`] : []),
-        `Collect at: ${to}`,
-        ...(r.toBooking ? [`Name on the destination inn booking: ${r.toBooking}`] : []),
-        `Bags: ${r.bags}`,
         `Name: ${r.name}`,
-        `Estimated price: ${yenText(price.total)}${price.list > price.total ? ` (regular ${yenText(price.list)})` : ""}${price.nextDay ? ", delivered the next day" : ""}`,
+        `Bags: ${r.bags}`,
         "",
-        "(Just send this mail. We check the day and email you a payment link. Your booking is confirmed when you pay.)",
+        ...legLines,
+        ...(multi ? [`Estimated total: ${yenText(total)}${list > total ? ` (regular ${yenText(list)})` : ""}`, ""] : []),
+        "(Just send this mail. We check the days and email you a payment link. Your booking is confirmed when you pay.)",
       ];
   return { subject, body: lines.join("\n") };
 }
