@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { TOURS, tourOf } from "../src/app/guide-booking";
-import { encodeGuide, decodeGuide, guideRequestMail, guideRefund, newGuideId } from "../src/lib/guide-request";
+import { encodeGuide, decodeGuide, guideRequestMail, guideRefund, newGuideId, guideCancelMail } from "../src/lib/guide-request";
 
 test("木曽川ダウンヒルの料金はページの表と同じ（2〜6名）", () => {
   const t = tourOf("downhill")!;
@@ -45,4 +45,9 @@ test("返金のきまり：3日前まで全額・2日前〜前日半額・当日
   assert.equal(guideRefund("2027-04-10", "2027-04-09"), "half");
   assert.equal(guideRefund("2027-04-10", "2027-04-10"), "none");
   assert.equal(guideRefund("2027-04-10", "2027-04-11"), "past");
+});
+
+test("cancel mail carries the request no.", () => {
+  const m = guideCancelMail("ja", { id: "GT-1214-VWS3", date: "2026-12-29", name: "福田", tour: "downhill", reason: "" }, "全額返金");
+  assert.ok(m.subject.includes("GT-1214-VWS3") && m.body.includes("受付番号：GT-1214-VWS3"));
 });

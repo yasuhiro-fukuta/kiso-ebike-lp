@@ -3,9 +3,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import nodemailer from "nodemailer";
 import { decodeGuide, encodeGuide } from "../../../lib/guide-request";
-import { checkGuide, guidePayUrl } from "../../../lib/guide-server";
-import { tourOf, GUIDE_CANCEL_POLICY, priceText } from "../../guide-booking";
-import { yen } from "../../ebike-booking";
+import { acceptReply, checkGuide, guideAdjustUrl, guidePayUrl } from "../../../lib/guide-server";
+import { tourOf, priceText } from "../../guide-booking";
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
@@ -18,39 +17,13 @@ export async function POST(req: NextRequest) {
   if (!check.ok) return NextResponse.json({ error: check.message }, { status: 409 });
 
   const t = tourOf(r.tour)!;
-  const ja = r.lang === "ja";
   const link = guidePayUrl((req.headers.get("host") ?? "").toLowerCase(), r.lang, encodeGuide(r));
   const user = process.env.GMAIL_USER;
   const pass = process.env.GMAIL_APP_PASSWORD;
   if (!link || !user || !pass) return NextResponse.json({ ok: true, mailed: false });
 
-  const reply = ja
-    ? [
-        `${r.name} 様`,
-        "",
-        "ガイドツアーのご依頼ありがとうございます。",
-        `${r.date} ${t.name.ja}、${r.riders}名でお受けできます。`,
-        `下のページでお支払いいただくと、予約が確定します（${yen(check.price)}）。`,
-        link,
-        "",
-        `キャンセル：${GUIDE_CANCEL_POLICY.ja}`,
-        "テキストの返信は原則6時間以内です。当日のお急ぎはお電話ください（+81 90-3839-2354、WhatsApp通話可）。",
-        "",
-        "Yakkun / Beyond Nakasendo",
-      ]
-    : [
-        `Dear ${r.name},`,
-        "",
-        "Thank you for your guided tour request.",
-        `We can take it: ${t.name.en}, ${r.date}, ${r.riders} rider${r.riders > 1 ? "s" : ""}.`,
-        `Your booking is confirmed when you pay on this page (${yen(check.price)}):`,
-        link,
-        "",
-        `Cancellation: ${GUIDE_CANCEL_POLICY.en}`,
-        "We usually reply to messages within 6 hours. If anything is urgent on the day, please call us (+81 90-3839-2354, WhatsApp calls OK).",
-        "",
-        "Yakkun / Beyond Nakasendo",
-      ];
+  const reply = acceptReply(r, link, check.price).split("\n");
+  const adjust = guideAdjustUrl((req.headers.get("host") ?? "").toLowerCase(), encodeGuide(r));
   const text = [
     `お客様からのガイド依頼メール（件名に ${r.id}）が届く前に、サイトで依頼ボタンが押されました。`,
     "この時点でプログラムが確認済み：月曜・休み・前日23時の締切／その日にほかのツアーが入っていない／E-bikeの空き台数。",
@@ -68,6 +41,10 @@ export async function POST(req: NextRequest) {
     "--------",
     ...reply,
     "--------",
+    "",
+    "■ 日付・人数・ツアー・名前を変えて受ける場合（メールでのやり取りで変わったとき）：",
+    "下のページで直すと、料金を計算し直した新しい支払いリンクと、貼る返信文が出ます（このリンクは社内用。お客様に送らない）。",
+    adjust ?? "（作れませんでした）",
     "",
     "■ 受けない場合：お客様のメールに、お断りの返信をしてください（このメールは捨ててかまいません）。",
     "依頼ボタンを押したあとメールを送らなかったお客様もいます。お客様のメールが届いた分だけ対応してください。",

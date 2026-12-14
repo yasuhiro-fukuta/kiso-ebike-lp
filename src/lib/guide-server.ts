@@ -2,7 +2,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { stripe, freeBikes } from "./ebike-stock";
 import { dateProblem, type Lang } from "../app/ebike-booking";
-import { tourOf } from "../app/guide-booking";
+import { tourOf, GUIDE_CANCEL_POLICY } from "../app/guide-booking";
 import type { GuideReq } from "./guide-request";
 
 export function signGuide(code: string): string | null {
@@ -63,4 +63,59 @@ export async function checkGuide(r: GuideReq, key: string): Promise<{ ok: true; 
   if (free.large + free.small < r.riders)
     return { ok: false, message: ja ? `この日はE-bikeが残り${free.large + free.small}台です。` : `Only ${free.large + free.small} e-bikes are free that day.` };
   return { ok: true, price: t.price(r.riders), list: t.list(r.riders) };
+}
+
+/* ---------- Owner-only: change the request before accepting (date, tour, riders, name) ---------- */
+function signAdmin(code: string): string | null {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) return null;
+  return createHmac("sha256", key).update(`guide-admin:${code}`).digest("hex").slice(0, 32);
+}
+export function adminSigOk(code: string, sig: string | undefined | null): boolean {
+  const want = signAdmin(code);
+  if (!want || !sig || !/^[0-9a-f]{32}$/.test(sig)) return false;
+  return timingSafeEqual(Buffer.from(want), Buffer.from(sig));
+}
+/** Link that only goes to OUR inbox: opens the change page with the request filled in. */
+export function guideAdjustUrl(host: string, code: string): string | null {
+  const k = signAdmin(code);
+  if (!k) return null;
+  const origin = host.includes("nakasendo-ebike.com") ? "https://nakasendo-ebike.com" : `https://${host}`;
+  return `${origin}/guided/adjust?r=${code}&k=${k}`;
+}
+
+/** The reply we paste to the guest when we accept (price is computed by the program). */
+export function acceptReply(r: GuideReq, link: string, price: number): string {
+  const t = tourOf(r.tour)!;
+  const yenT = (n: number) => `¥${n.toLocaleString("en-US")}`;
+  const ja = r.lang === "ja";
+  const policy = GUIDE_CANCEL_POLICY[r.lang];
+  return (ja
+    ? [
+        `${r.name} 様`,
+        "",
+        "ガイドツアーのご依頼ありがとうございます。",
+        `${r.date} ${t.name.ja}、${r.riders}名でお受けできます。`,
+        `下のページでお支払いいただくと、予約が確定します（${yenT(price)}）。`,
+        link,
+        "",
+        `キャンセル：${policy}`,
+        "テキストの返信は原則6時間以内です。当日のお急ぎはお電話ください（+81 90-3839-2354、WhatsApp通話可）。",
+        "",
+        "Yakkun / Beyond Nakasendo",
+      ]
+    : [
+        `Dear ${r.name},`,
+        "",
+        "Thank you for your guided tour request.",
+        `We can take it: ${t.name.en}, ${r.date}, ${r.riders} rider${r.riders > 1 ? "s" : ""}.`,
+        `Your booking is confirmed when you pay on this page (${yenT(price)}):`,
+        link,
+        "",
+        `Cancellation: ${policy}`,
+        "We usually reply to messages within 6 hours. If anything is urgent on the day, please call us (+81 90-3839-2354, WhatsApp calls OK).",
+        "",
+        "Yakkun / Beyond Nakasendo",
+      ]
+  ).join("\n");
 }

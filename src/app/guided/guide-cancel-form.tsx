@@ -9,9 +9,9 @@ import { guideCancelMail, guideRefund, GUIDE_MAIL } from "../../lib/guide-reques
 import { gmailComposeUrl, mailtoUrl, openMail, reserveTab } from "../../lib/mail-open";
 
 /** Cancellation request for a guided tour: a few boxes, then the guest's mail app opens filled in. */
-export default function GuideCancelForm({ lang }: { lang: Lang }) {
+export default function GuideCancelForm({ lang, init }: { lang: Lang; init?: { id: string; date: string; name: string; tour: string } }) {
   const ja = lang === "ja";
-  const [v, setV] = useState({ date: "", name: "", tour: "downhill", reason: "" });
+  const [v, setV] = useState({ id: (init?.id ?? "").slice(0, 20), date: /^\d{4}-\d{2}-\d{2}$/.test(init?.date ?? "") ? init!.date : "", name: (init?.name ?? "").slice(0, 80), tour: init?.tour === "morning" ? "morning" : "downhill", reason: "" });
   const [tried, setTried] = useState(false);
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -46,6 +46,7 @@ export default function GuideCancelForm({ lang }: { lang: Lang }) {
       </header>
       <section className="bk-sec">
         <div className="bk-card">
+          {v.id && <p className="bk-info">{ja ? `受付番号：${v.id}` : `Request no.: ${v.id}`}</p>}
           <label className={`bk-field${tried && !v.date ? " bk-missing" : ""}`}>
             <span>{ja ? "ツアーの日付" : "Tour date"}</span>
             <input type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} />

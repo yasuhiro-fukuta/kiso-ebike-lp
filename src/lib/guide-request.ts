@@ -108,16 +108,17 @@ export function guideRefund(date: string, today: string): "full" | "half" | "non
   return d >= 3 ? "full" : d >= 1 ? "half" : "none";
 }
 
-export function guideCancelMail(lang: Lang, v: { date: string; name: string; tour: string; reason: string }, refund: string) {
+export function guideCancelMail(lang: Lang, v: { id?: string; date: string; name: string; tour: string; reason: string }, refund: string) {
   const ja = lang === "ja";
   const t = tourOf(v.tour);
-  const subject = ja ? `【キャンセル依頼】ガイドツアー ${v.date} ${v.name}` : `Cancellation request: guided tour ${v.date}, ${v.name}`;
+  const subject = ja ? `【キャンセル依頼】ガイドツアー ${v.date} ${v.name}${v.id ? `（${v.id}）` : ""}` : `Cancellation request: guided tour ${v.date}, ${v.name}${v.id ? ` (${v.id})` : ""}`;
   const lines = ja
     ? [
         "Beyond Nakasendo（Kiso Ride）御中",
         "",
         "下のガイドツアーのキャンセルをお願いします。",
         "",
+        ...(v.id ? [`受付番号：${v.id}`] : []),
         `日付：${v.date}`,
         `氏名（予約の名前）：${v.name}`,
         ...(t ? [`ツアー：${t.name.ja}`] : []),
@@ -131,6 +132,7 @@ export function guideCancelMail(lang: Lang, v: { date: string; name: string; tou
         "",
         "Please cancel my guided tour below.",
         "",
+        ...(v.id ? [`Request no.: ${v.id}`] : []),
         `Date: ${v.date}`,
         `Name on the booking: ${v.name}`,
         ...(t ? [`Tour: ${t.name.en}`] : []),
