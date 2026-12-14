@@ -5,7 +5,8 @@ import { Mail, Copy } from "lucide-react";
 import { SiteNav, SiteFooter } from "../chrome";
 import { TOURS, GUIDE_CANCEL_POLICY } from "../guide-booking";
 import { jstNow, type Lang } from "../ebike-booking";
-import { guideCancelMail, guideRefund, mailtoGuide, GUIDE_MAIL } from "../../lib/guide-request";
+import { guideCancelMail, guideRefund, GUIDE_MAIL } from "../../lib/guide-request";
+import { gmailComposeUrl, mailtoUrl, openMail, reserveTab } from "../../lib/mail-open";
 
 /** Cancellation request for a guided tour: a few boxes, then the guest's mail app opens filled in. */
 export default function GuideCancelForm({ lang }: { lang: Lang }) {
@@ -26,7 +27,7 @@ export default function GuideCancelForm({ lang }: { lang: Lang }) {
   const send = () => {
     if (missing.length) return setTried(true);
     setSent(true);
-    window.location.href = mailtoGuide(mail);
+    openMail({ to: GUIDE_MAIL, ...mail }, reserveTab());
   };
   const copy = async () => {
     try {
@@ -71,12 +72,17 @@ export default function GuideCancelForm({ lang }: { lang: Lang }) {
           <button type="button" className="booking-cta" onClick={send} aria-disabled={missing.length > 0}>
             <Mail size={18} /> {ja ? "Gmailでキャンセル依頼を送る" : "Send the cancellation request by email"}
           </button>
-          <p className="bk-note">{ja ? "メールが開き、本文は入った状態になります。そのまま送信してください。" : "Your mail app opens with everything filled in. Just send it."}</p>
+          <p className="bk-note">{ja ? "Gmailが新しいタブで開き、本文は入った状態になります（スマホはメールアプリ）。そのまま送信してください。" : "Gmail opens in a new tab with everything filled in (the mail app on phones). Just send it."}</p>
           {sent && (
-            <p className="bk-note">
-              {ja ? `メールが開かないときは、宛先 ${GUIDE_MAIL} に本文を貼って送ってください。` : `If no mail app opened, paste the text into a mail to ${GUIDE_MAIL}.`}{" "}
-              <button type="button" className="bk-linkbtn" onClick={copy}><Copy size={13} /> {copied ? (ja ? "コピーしました" : "Copied") : ja ? "宛先と本文をコピー" : "Copy address and text"}</button>
-            </p>
+            <div className="bk-ok">
+              <p>{ja ? "本文入りのメールを開きました。そちらで送信を押してください。" : "A new mail with everything filled in has opened. Please press Send there."}</p>
+              <p>
+                {ja ? "開かなかったときは：" : "If it did not open:"}{" "}
+                <a className="bk-linkbtn" href={gmailComposeUrl({ to: GUIDE_MAIL, ...mail })} target="_blank" rel="noopener">{ja ? "Gmailで開く" : "Open in Gmail"}</a>{" · "}
+                <a className="bk-linkbtn" href={mailtoUrl({ to: GUIDE_MAIL, ...mail })}>{ja ? "ほかのメールアプリで開く" : "Other mail app"}</a>{" · "}
+                <button type="button" className="bk-linkbtn" onClick={copy}><Copy size={13} /> {copied ? (ja ? "コピーしました" : "Copied") : ja ? "宛先と本文をコピー" : "Copy address and text"}</button>
+              </p>
+            </div>
           )}
         </div>
       </section>

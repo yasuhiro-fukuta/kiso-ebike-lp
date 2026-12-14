@@ -5,7 +5,8 @@ import { Mail, Copy } from "lucide-react";
 import { SiteNav, SiteFooter } from "../chrome";
 import { TOURS, tourOf, GUIDE_CANCEL_POLICY, type TourId } from "../guide-booking";
 import { dateProblem, jstNow, yen, type Lang } from "../ebike-booking";
-import { encodeGuide, newGuideId, guideRequestMail, mailtoGuide, GUIDE_MAIL } from "../../lib/guide-request";
+import { encodeGuide, newGuideId, guideRequestMail, GUIDE_MAIL } from "../../lib/guide-request";
+import { gmailComposeUrl, mailtoUrl, openMail, reserveTab } from "../../lib/mail-open";
 
 /** Guided tour request (2026-12-13 社長の機能一覧): pick tour, date, riders → our mail app opens filled in. */
 export default function GuideBookForm({ lang }: { lang: Lang }) {
@@ -54,6 +55,7 @@ export default function GuideBookForm({ lang }: { lang: Lang }) {
       return;
     }
     setSending(true);
+    const tab = reserveTab();
     const r = { id: newGuideId(), lang, tour: tourId, date, riders, name: name.trim(), stay: stay.trim() || undefined, note: note.trim() || undefined };
     try {
       const ctl = new AbortController();
@@ -68,6 +70,7 @@ export default function GuideBookForm({ lang }: { lang: Lang }) {
       if (res.status === 409) {
         const j = await res.json().catch(() => ({}));
         setErr(j.error ?? t("We can't take that day. Please choose another date.", "この日はお受けできません。別の日をお選びください。"));
+        tab?.close();
         setSending(false);
         return;
       }
@@ -77,7 +80,7 @@ export default function GuideBookForm({ lang }: { lang: Lang }) {
     const m = guideRequestMail(r);
     setSent(m);
     setSending(false);
-    window.location.href = mailtoGuide(m);
+    openMail({ to: GUIDE_MAIL, ...m }, tab);
   };
   const copy = async () => {
     if (!sent) return;
@@ -174,15 +177,20 @@ export default function GuideBookForm({ lang }: { lang: Lang }) {
             <Mail size={18} /> {sending ? t("Opening your mail…", "メールを開いています…") : t("Send the request by email", "Gmailでガイドを依頼する")}
           </button>
           <p className="bk-note">
-            {t("Your mail app opens with everything filled in. Just send it.", "メールが開き、本文は入った状態になります。そのまま送信してください。")}
+            {t("Gmail opens in a new tab with everything filled in (the mail app on phones). Just send it.", "Gmailが新しいタブで開き、本文は入った状態になります（スマホはメールアプリ）。そのまま送信してください。")}
           </p>
           {sent && (
-            <p className="bk-note">
-              {t(`If no mail app opened, paste the text into a mail to ${GUIDE_MAIL}.`, `メールが開かないときは、宛先 ${GUIDE_MAIL} に本文を貼って送ってください。`)}{" "}
-              <button type="button" className="bk-linkbtn" onClick={copy}>
-                <Copy size={13} /> {copied ? t("Copied", "コピーしました") : t("Copy address and text", "宛先と本文をコピー")}
-              </button>
-            </p>
+            <div className="bk-ok">
+              <p>{t("A new mail with everything filled in has opened. Please press Send there.", "本文入りのメールを開きました。そちらで送信を押してください。")}</p>
+              <p>
+                {t("If it did not open:", "開かなかったときは：")}{" "}
+                <a className="bk-linkbtn" href={gmailComposeUrl({ to: GUIDE_MAIL, ...sent })} target="_blank" rel="noopener">{t("Open in Gmail", "Gmailで開く")}</a>{" · "}
+                <a className="bk-linkbtn" href={mailtoUrl({ to: GUIDE_MAIL, ...sent })}>{t("Other mail app", "ほかのメールアプリで開く")}</a>{" · "}
+                <button type="button" className="bk-linkbtn" onClick={copy}>
+                  <Copy size={13} /> {copied ? t("Copied", "コピーしました") : t("Copy address and text", "宛先と本文をコピー")}
+                </button>
+              </p>
+            </div>
           )}
         </div>
       </section>
