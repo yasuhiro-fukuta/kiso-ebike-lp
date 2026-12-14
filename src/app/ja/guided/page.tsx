@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   MessageCircle,
+  Mail,
   ShieldCheck,
   HeartPulse,
   Droplet,
@@ -54,8 +55,8 @@ export default function JaGuidedPage() {
     <div className="lp">
       <SiteNav lang="ja" />
 
-      <FloatBook href="/ja/book?s=guided">
-        <MessageCircle size={18} /> WhatsAppで予約
+      <FloatBook href="/ja/guided/book">
+        <Mail size={18} /> ツアーを依頼する
       </FloatBook>
 
       {/* HERO——木曽川ダウンヒル */}
@@ -107,9 +108,9 @@ export default function JaGuidedPage() {
         <div className="mini-grid">
           <div className="mini-card">
             <h3>
-              <MessageCircle size={20} /> WhatsApp対応
+              <MessageCircle size={20} /> メール対応
             </h3>
-            <p>予約や質問も、スタッフが英語で直接対応します。</p>
+            <p>予約や質問も、スタッフがメールで直接対応します（当日は電話も）。</p>
           </div>
           <div className="mini-card">
             <h3>
@@ -164,10 +165,10 @@ export default function JaGuidedPage() {
                 </span>
               </div>
               <a
-                href="/ja/book?s=guided"
+                href="/ja/guided/book"
                 className="card-book"
               >
-                WhatsAppで予約 <MessageCircle size={15} />
+                このツアーを依頼 <Mail size={15} />
               </a>
             </div>
           </div>
@@ -191,13 +192,13 @@ export default function JaGuidedPage() {
               </p>
               <div className="price">
                 <small>ガイド・ドライバー・バイク・荷物運び込み</small>
-                <span className="price-note">料金はWhatsAppでご相談</span>
+                <span className="price-note">料金はメールでご相談</span>
               </div>
               <a
-                href="/ja/book?s=guided"
+                href="mailto:ravnicaguild@gmail.com?subject=%E3%82%AC%E3%82%A4%E3%83%89%E3%83%84%E3%82%A2%E3%83%BC%EF%BC%88%E3%82%B3%E3%83%BC%E3%82%B9B%EF%BC%89"
                 className="card-book"
               >
-                WhatsAppで予約 <MessageCircle size={15} />
+                メールで相談 <Mail size={15} />
               </a>
             </div>
           </div>
@@ -224,10 +225,10 @@ export default function JaGuidedPage() {
                 <span className="price-note">近日公開</span>
               </div>
               <a
-                href="/ja/book?s=guided"
+                href="mailto:ravnicaguild@gmail.com?subject=%E6%96%B0%E3%83%84%E3%82%A2%E3%83%BC%E5%85%AC%E9%96%8B%E3%81%AE%E9%80%9A%E7%9F%A5%E5%B8%8C%E6%9C%9B"
                 className="card-book"
               >
-                公開通知をWhatsAppで受け取る <MessageCircle size={15} />
+                公開通知をメールで受け取る <Mail size={15} />
               </a>
             </div>
           </div>
@@ -416,13 +417,13 @@ export default function JaGuidedPage() {
               </ul>
               <div className="how-to-book-label">予約方法</div>
               <a
-                href="/ja/book?s=guided"
+                href="/ja/guided/book"
                 className="special-cta"
               >
-                <MessageCircle size={18} /> WhatsAppで予約
+                <Mail size={18} /> このツアーを依頼する
               </a>
               <p className="special-cta-note">
-                日付と人数を送ってください。お支払いはご予約時に、カードかPayPayで。(
+                日付と人数を選んで依頼を送ってください。日程を確かめてメールでお支払いリンクをお送りし、お支払いで予約が確定します。(
                 <Link href="https://luggagebusnakasendo.com/ja" style={{ color: "inherit" }}>
                   手荷物シャトル(南木曽⇄野尻)
                 </Link>
@@ -569,13 +570,13 @@ export default function JaGuidedPage() {
 
         <div className="morning-cta-row">
           <a
-            href="/ja/book?s=guided"
+            href="/ja/guided/book"
             className="stay-cta"
           >
-            <MessageCircle size={16} /> 早朝ツアーをWhatsAppで予約
+            <Mail size={16} /> 早朝ツアーを依頼する
           </a>
           <span className="morning-cta-note">
-            お支払いはご予約時(カード・PayPay)。毎週月曜日は定休です。
+            日程を確かめてメールでお支払いリンクをお送りします。毎週月曜日は定休です。
           </span>
         </div>
       </section>

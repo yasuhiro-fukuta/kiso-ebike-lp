@@ -561,8 +561,8 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
         </span>
         <span>
           {ja
-            ? "WhatsAppで予約 · お支払いは予約時(カード・PayPay)"
-            : "Book on WhatsApp · pay when you book (card or PayPay)"}
+            ? "予約・お問い合わせはサイトとメールで · お急ぎは電話 +81 90-3839-2354（WhatsApp通話可）"
+            : "Book on this site, questions by email · urgent? call +81 90-3839-2354 (WhatsApp calls OK)"}
         </span>
       </div>
     </footer>
