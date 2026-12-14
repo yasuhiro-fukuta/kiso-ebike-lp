@@ -310,3 +310,18 @@
 .lbx-foot-links { display: flex; gap: 18px; }
 .lbx-foot-bar a { font-size: 12px; color: rgba(242, 236, 223, 0.65); }
 @media (max-width: 760px) { .lbx-foot { padding-bottom: 96px; } }
+
+/* 2026-12-13 予約依頼(Gmail)・支払いページ・キャンセル依頼 */
+.lbx .lb-missing input, .lbx .lb-missing select, .lbx label.lb-agree.lb-missing { border-color: #c0392b !important; background: #fff5f3; }
+.lbx .lb-msg { margin: .8rem 0; padding: .7rem .9rem; border-radius: 8px; background: #fdecea; color: #8e2a1e; border: 1px solid #f1b8ae; font-size: 14px; }
+.lbx .lb-msg ul { margin: .3rem 0 0 1.2rem; padding: 0; }
+.lbx .lb-linkbtn { background: none; border: none; padding: 0; color: var(--lbx-accent); cursor: pointer; font: inherit; text-decoration: underline; display: inline-flex; align-items: center; gap: .25rem; }
+.lbx .stay-cta[aria-disabled="true"] { background: #cfc8bb; }
+.lbx .lb-req-card, .lbx .lb-pay-box { background: #fff; border: 1px solid var(--lbx-line-strong, #d9d1c2); border-radius: 12px; padding: clamp(1.1rem, 3vw, 1.8rem); max-width: 620px; display: grid; gap: 1rem; margin-top: 1.5rem; }
+.lbx .lb-req-field { display: grid; gap: .35rem; }
+.lbx .lb-req-field > span { font-weight: 600; font-size: 14px; }
+.lbx .lb-req-field input { font: inherit; font-size: 16px; padding: .7rem .85rem; border: 1.5px solid #c9bea9; border-radius: 8px; background: #fbf8f2; width: 100%; }
+.lbx .lb-req-field input:focus { outline: none; border-color: var(--lbx-accent); background: #fff; }
+.lbx .lb-req-refund { margin: 0; font-size: 15px; }
+.lbx .lb-req-small { margin: 0; font-size: 13px; color: #5b5448; line-height: 1.6; }
+.lbx .lb-pay-box .lb-agree { border: 1.5px solid transparent; border-radius: 8px; padding: .4rem; }

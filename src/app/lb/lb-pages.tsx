@@ -45,6 +45,7 @@ function Body({ lang, section }: { lang: Lang; section: LbSection }) {
   const J = lang === "ja";
   switch (section) {
     case "book":
+      // 2026-12-13 社長：日付・個数の重複はなくし、行程・何日分・宿名検索・範囲の判定は残した1つのフォーム。
       return <LbPlanner lang={lang} />;
     case "calendar":
       return <LbServiceCalendar lang={lang} />;
