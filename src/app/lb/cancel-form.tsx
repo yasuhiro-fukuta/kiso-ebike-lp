@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Mail, Copy } from "lucide-react";
 import { CANCEL_POLICY } from "../luggage-bus";
 import { jstNow } from "../lb-booking";
-import { cancelMail, lbCancelRefund, mailtoHref, LB_MAIL } from "../../lib/lb-request";
+import { gmailComposeUrl, mailtoUrl, openMail, reserveTab } from "../../lib/mail-open";
+import { cancelMail, lbCancelRefund, LB_MAIL } from "../../lib/lb-request";
 
 /** Cancellation request: the guest fills a few boxes, we open their mail app with the mail written. */
 export function LbCancelForm({ lang }: { lang: "en" | "ja" }) {
@@ -37,7 +38,7 @@ export function LbCancelForm({ lang }: { lang: "en" | "ja" }) {
       return;
     }
     setSent(true);
-    window.location.href = mailtoHref(mail);
+    openMail({ to: LB_MAIL, ...mail }, reserveTab());
   };
   const copy = async () => {
     try {
@@ -88,12 +89,14 @@ export function LbCancelForm({ lang }: { lang: "en" | "ja" }) {
       </button>
       <p className="lb-req-small">
         {ja
-          ? "メールが開き、本文は入った状態になります。そのまま送信してください。キャンセルの完了と返金額をメールでお知らせします。"
-          : "Your mail app opens with everything filled in. Just send it. We'll email you when the cancellation and refund are done."}
+          ? "Gmailが新しいタブで開き、本文は入った状態になります（スマホはメールアプリ）。そのまま送信してください。キャンセルの完了と返金額をメールでお知らせします。"
+          : "Gmail opens in a new tab with everything filled in (the mail app on phones). Just send it. We'll email you when the cancellation and refund are done."}
       </p>
       {sent && (
         <p className="lb-req-small">
-          {ja ? `メールが開かないときは、宛先 ${LB_MAIL} に本文を貼って送ってください。` : `If no mail app opened, paste the text into a mail to ${LB_MAIL}.`}{" "}
+          {ja ? "本文入りのメールを開きました。そちらで送信を押してください。開かなかったときは：" : "A new mail with everything filled in has opened. Please press Send there. If it did not open:"}{" "}
+          <a className="lb-linkbtn" href={gmailComposeUrl({ to: LB_MAIL, ...mail })} target="_blank" rel="noopener">{ja ? "Gmailで開く" : "Open in Gmail"}</a>{" · "}
+          <a className="lb-linkbtn" href={mailtoUrl({ to: LB_MAIL, ...mail })}>{ja ? "ほかのメールアプリで開く" : "Other mail app"}</a>{" · "}
           <button type="button" className="lb-linkbtn" onClick={copy}>
             <Copy size={13} /> {copied ? (ja ? "コピーしました" : "Copied") : ja ? "宛先と本文をコピー" : "Copy address and text"}
           </button>

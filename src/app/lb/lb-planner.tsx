@@ -27,7 +27,8 @@ import { useLbAvailability } from "./use-availability";
 import { LbDatePicker } from "./lb-date-picker";
 import { quoteLb, needsInnBooking } from "../lb-booking";
 import { LB_COMPENSATION_YEN, LB_COMPENSATION_PERSON_YEN } from "../lb-config";
-import { encodeReq, newReqId, requestMail, mailtoHref, LB_MAIL, LB_MAX_DAYS, type LbReq } from "../../lib/lb-request";
+import { gmailComposeUrl, mailtoUrl, openMail, reserveTab } from "../../lib/mail-open";
+import { encodeReq, newReqId, requestMail, LB_MAIL, LB_MAX_DAYS, type LbReq } from "../../lib/lb-request";
 import { firstShortDay, maxBagsForTrip } from "../../lib/lb-legs";
 
 type Lang = "en" | "ja";
@@ -309,6 +310,7 @@ export function LbPlanner({ lang }: { lang: Lang }) {
       return;
     }
     setSending(true);
+    const tab = reserveTab();
     const r: LbReq = {
       id: newReqId(),
       lang,
@@ -338,6 +340,7 @@ export function LbPlanner({ lang }: { lang: Lang }) {
       if (res.status === 409) {
         const j = await res.json().catch(() => ({}));
         setErr(j.error ?? (ja ? "この日は受け付けできません。別の日を選んでください。" : "We can't take this booking. Please choose another date."));
+        tab?.close();
         setSending(false);
         return;
       }
@@ -347,7 +350,7 @@ export function LbPlanner({ lang }: { lang: Lang }) {
     const mail = requestMail(r, rows.map((x) => ({ total: x.est?.total ?? 0, list: x.est?.list ?? 0, nextDay: x.nextDay })));
     setSent(mail);
     setSending(false);
-    window.location.href = mailtoHref(mail);
+    openMail({ to: LB_MAIL, ...mail }, tab);
   };
   const copy = async () => {
     if (!sent) return;
@@ -514,12 +517,14 @@ export function LbPlanner({ lang }: { lang: Lang }) {
       </div>
       <p className="book-hint">
         {ja
-          ? "メールが開き、本文は入った状態になります。そのまま送信してください。空きを確かめて、お支払いのリンクをメールでお送りします（原則6時間以内）。お支払いで予約が確定します。"
-          : "Your mail app opens with everything filled in. Just send it. We check the days and email you a payment link (usually within 6 hours). Your booking is confirmed when you pay."}
+          ? "Gmailが新しいタブで開き、本文は入った状態になります（スマホはメールアプリ）。そのまま送信してください。空きを確かめて、お支払いのリンクをメールでお送りします（原則6時間以内）。お支払いで予約が確定します。"
+          : "Gmail opens in a new tab with everything filled in (the mail app on phones). Just send it. We check the days and email you a payment link (usually within 6 hours). Your booking is confirmed when you pay."}
       </p>
       {sent && (
         <p className="book-hint">
-          {ja ? `メールが開かないときは、宛先 ${LB_MAIL} に本文を貼って送ってください。` : `If no mail app opened, paste the text into a mail to ${LB_MAIL}.`}{" "}
+          {ja ? "本文入りのメールを開きました。そちらで送信を押してください。開かなかったときは：" : "A new mail with everything filled in has opened. Please press Send there. If it did not open:"}{" "}
+          <a className="lb-linkbtn" href={gmailComposeUrl({ to: LB_MAIL, ...sent })} target="_blank" rel="noopener">{ja ? "Gmailで開く" : "Open in Gmail"}</a>{" · "}
+          <a className="lb-linkbtn" href={mailtoUrl({ to: LB_MAIL, ...sent })}>{ja ? "ほかのメールアプリで開く" : "Other mail app"}</a>{" · "}
           <button type="button" className="lb-linkbtn" onClick={copy}>
             <Copy size={13} /> {copied ? (ja ? "コピーしました" : "Copied") : ja ? "宛先と本文をコピー" : "Copy address and text"}
           </button>
