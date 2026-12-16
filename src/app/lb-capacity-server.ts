@@ -7,6 +7,7 @@
  *  count as 0 — the checkout still checks Stripe, so we never double-book a
  *  paid day. */
 import { CLOSED_DAYS } from "./closed-days";
+import { stripeBase } from "../lib/stripe-base";
 import { addBooking, normIso, type LbAvailability } from "./lb-availability";
 
 /** 2026-12-01 作成「LBN運行管理（休業日・手入力予約）」(ravnicaguild@gmail.com). */
@@ -124,7 +125,7 @@ async function stripeUsedOnce(stripe: Stripe, used: Record<string, number>, expa
 
 export function stripeGetter(key: string): Stripe {
   return async (path: string) => {
-    const res = await fetch(`https://api.stripe.com/v1${path}`, {
+    const res = await fetch(`${stripeBase()}${path}`, {
       headers: { Authorization: `Bearer ${key}` },
       cache: "no-store",
     });

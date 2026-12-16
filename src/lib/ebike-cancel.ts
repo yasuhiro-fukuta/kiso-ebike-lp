@@ -2,7 +2,8 @@
  *  Refund rule (2026-11-06 decision, all services): 3+ days before the ride = full,
  *  1–2 days before = half, on the day or later = none. Days are counted in Japan time. */
 import crypto from "node:crypto";
-import nodemailer from "nodemailer";
+import { stripeBase } from "./stripe-base";
+import { mailTransport } from "./mailer";
 import { jstNow, spotLabel, yen, type Lang } from "../app/ebike-booking";
 import { stripe } from "./ebike-stock";
 
@@ -100,7 +101,7 @@ export async function cancelBooking(v: CancelView): Promise<{ ok: true; refunded
         "metadata[rule]": v.refundRule,
       });
       // Same key every time → Stripe makes at most one refund for this booking.
-      const res = await fetch("https://api.stripe.com/v1/refunds", {
+      const res = await fetch(`${stripeBase()}/refunds`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${key}`,
@@ -144,6 +145,6 @@ async function mailCancel(v: CancelView) {
   const body = ja
     ? `${v.name} 様\n\nE-bikeレンタル（${v.date}、${v.start} → ${v.finish}）のキャンセルを承りました。\n${refundLine}\n\nまたのご利用をお待ちしています。\n\nYakkun / Beyond Nakasendo（Kiso Ride）\nhttps://nakasendo-ebike.com`
     : `Hi ${v.name},\n\nYour e-bike rental on ${v.date} (${v.start} → ${v.finish}) is cancelled.\n${refundLine}\n\nHope to see you another time.\n\nYakkun / Beyond Nakasendo (Kiso Ride)\nhttps://nakasendo-ebike.com`;
-  const t = nodemailer.createTransport({ service: "gmail", auth: { user, pass } });
+  const t = mailTransport(user, pass);
   await t.sendMail({ from: `"Beyond Nakasendo (Kiso Ride)" <${user}>`, to: v.email, bcc: user, replyTo: user, subject, text: body });
 }

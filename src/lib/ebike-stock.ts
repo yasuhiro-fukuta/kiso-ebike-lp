@@ -3,9 +3,10 @@
  *  plus open Checkout Sessions created in the last 30 minutes (so two people paying at the
  *  same time can't both take the last bike), plus manual holds in ebike-holds.ts. */
 import { FLEET, type Size } from "../app/ebike-booking";
+import { stripeBase } from "./stripe-base";
 import { EBIKE_HOLDS } from "../app/ebike-holds";
 
-const STRIPE = "https://api.stripe.com/v1";
+const STRIPE = stripeBase();
 
 export async function stripe(path: string, key: string, init?: { method?: string; body?: URLSearchParams }) {
   const res = await fetch(`${STRIPE}${path}`, {

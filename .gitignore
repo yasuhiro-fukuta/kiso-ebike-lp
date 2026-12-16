@@ -42,3 +42,4 @@ next-env.d.ts
 
 # unit test build
 /.test-build/
+e2e/.out/

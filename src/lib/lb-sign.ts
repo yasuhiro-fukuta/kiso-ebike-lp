@@ -1,6 +1,7 @@
 /** Server only: signs the pay link we send when we accept a request.
  *  Keyed by STRIPE_SECRET_KEY (same idea as the e-bike cancel link), so no extra secret is needed. */
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { stripeBase } from "./stripe-base";
 
 export function signReq(code: string): string | null {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -27,7 +28,7 @@ export function payUrl(host: string, lang: "en" | "ja", code: string): string | 
 /** Has this request already been paid? (Stripe search on the PaymentIntent metadata.) */
 export async function alreadyPaid(key: string, reqId: string): Promise<boolean> {
   const q = new URLSearchParams({ query: `metadata['req_id']:'${reqId}' AND status:'succeeded'`, limit: "1" });
-  const res = await fetch(`https://api.stripe.com/v1/payment_intents/search?${q}`, {
+  const res = await fetch(`${stripeBase()}/payment_intents/search?${q}`, {
     headers: { Authorization: `Bearer ${key}` },
     cache: "no-store",
   });

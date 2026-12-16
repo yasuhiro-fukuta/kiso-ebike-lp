@@ -5,13 +5,14 @@
  *  Needs STRIPE_SECRET_KEY (a restricted key: Checkout Sessions write,
  *  PaymentIntents read). Without it the API answers 503. */
 import { NextResponse, type NextRequest } from "next/server";
+import { stripeBase } from "../../../lib/stripe-base";
 import { decodeReq } from "../../../lib/lb-request";
 import { reqSigOk, alreadyPaid } from "../../../lib/lb-sign";
 import { checkReq } from "../../../lib/lb-check";
 import { CANCEL_POLICY } from "../../luggage-bus";
 
 type Lang = "en" | "ja";
-const STRIPE = "https://api.stripe.com/v1";
+const STRIPE = stripeBase();
 const LB_ORIGIN = "https://luggagebusnakasendo.com";
 
 async function stripe(path: string, key: string, init?: { method?: string; body?: URLSearchParams }) {

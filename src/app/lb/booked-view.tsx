@@ -1,4 +1,5 @@
 import { CheckCircle2, Camera, Clock, MessageCircle, Building2 } from "lucide-react";
+import { stripeBase } from "../../lib/stripe-base";
 import { LbNav, LbFooter } from "./lb-chrome";
 import { WHATSAPP_URL, WHATSAPP_URL_JA } from "../site";
 import { DROP_BY, ARRIVE_BY, CANCEL_POLICY } from "../luggage-bus";
@@ -10,7 +11,7 @@ type Lang = "en" | "ja";
 async function loadSession(id: string | undefined) {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key || !id || !/^cs_[A-Za-z0-9_]+$/.test(id)) return null;
-  const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${id}`, {
+  const res = await fetch(`${stripeBase()}/checkout/sessions/${id}`, {
     headers: { Authorization: `Bearer ${key}` },
     cache: "no-store",
   });

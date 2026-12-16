@@ -1,6 +1,6 @@
 /** Server only: after payment, send the guided-tour confirmation email once (Gmail).
  *  "Sent" is remembered on the PaymentIntent (metadata confirm_mail=1), so reloads never resend. */
-import nodemailer from "nodemailer";
+import { mailTransport } from "./mailer";
 import { stripe } from "./ebike-stock";
 import { tourOf, GUIDE_CANCEL_POLICY } from "../app/guide-booking";
 import { yen, type Lang } from "../app/ebike-booking";
@@ -113,7 +113,7 @@ export async function sendGuideConfirmOnce(g: PaidGuide): Promise<"sent" | "alre
   try {
     await stripe(`/payment_intents/${g.paymentIntent}`, key, { method: "POST", body: new URLSearchParams({ "metadata[confirm_mail]": "1" }) });
     const t = guideConfirmText(g);
-    await nodemailer.createTransport({ service: "gmail", auth: { user, pass } }).sendMail({
+    await mailTransport(user, pass).sendMail({
       from: `"Beyond Nakasendo" <${user}>`,
       to: g.email,
       bcc: user,

@@ -1,7 +1,7 @@
 /** Guided tours: a guest is about to send a request by email. We check the day, then mail OUR inbox
  *  (GMAIL_USER) a copy with the ready-made acceptance reply (signed pay link inside). */
 import { NextResponse, type NextRequest } from "next/server";
-import nodemailer from "nodemailer";
+import { mailTransport } from "../../../lib/mailer";
 import { decodeGuide, encodeGuide } from "../../../lib/guide-request";
 import { acceptReply, checkGuide, guideAdjustUrl, guidePayUrl } from "../../../lib/guide-server";
 import { tourOf, priceText } from "../../guide-booking";
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     "依頼ボタンを押したあとメールを送らなかったお客様もいます。お客様のメールが届いた分だけ対応してください。",
   ].join("\n");
   try {
-    await nodemailer.createTransport({ service: "gmail", auth: { user, pass } }).sendMail({
+    await mailTransport(user, pass).sendMail({
       from: `"Beyond Nakasendo 受付" <${user}>`,
       to: user,
       subject: `【受諾用】ガイド依頼 ${r.id} ${r.date} ${t.name.ja} ${r.riders}名`,

@@ -3,7 +3,7 @@
  *  acceptance reply (pay link inside). The guest's own mail goes out from their mail app.
  *  Needs GMAIL_USER / GMAIL_APP_PASSWORD (to mail us) and STRIPE_SECRET_KEY (to sign the link). */
 import { NextResponse, type NextRequest } from "next/server";
-import nodemailer from "nodemailer";
+import { mailTransport } from "../../../lib/mailer";
 import { decodeReq, encodeReq, yenText, LB_MAIL } from "../../../lib/lb-request";
 import { checkReq } from "../../../lib/lb-check";
 import { payUrl } from "../../../lib/lb-sign";
@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
   const subjectRoute = multi ? `${first.date}〜${r.legs[r.legs.length - 1].date}（${r.legs.length}日分）` : `${first.date} ${check.qs[0].from.label}→${check.qs[0].to.label}`;
 
   try {
-    const transport = nodemailer.createTransport({ service: "gmail", auth: { user, pass } });
+    const transport = mailTransport(user, pass);
     await transport.sendMail({
       from: `"Luggage Bus 受付" <${user}>`,
       to: user === LB_MAIL ? LB_MAIL : user,

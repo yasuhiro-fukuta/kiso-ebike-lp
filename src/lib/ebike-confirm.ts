@@ -2,7 +2,7 @@
  *  Needs GMAIL_USER (e.g. ravnicaguild@gmail.com) and GMAIL_APP_PASSWORD (a Google app password).
  *  Without them nothing is sent and the page still shows the confirmation.
  *  "Sent" is remembered on the Stripe PaymentIntent (metadata confirm_mail=1), so reloads never resend. */
-import nodemailer from "nodemailer";
+import { mailTransport } from "./mailer";
 import { CANCEL_POLICY, CONSENT_FORM_URL, HOURS, SIZE_LABEL, spotLabel, yen, type Lang } from "../app/ebike-booking";
 import { stripe } from "./ebike-stock";
 import { cancelUrl } from "./ebike-cancel";
@@ -137,7 +137,7 @@ export async function sendConfirmOnce(b: PaidBooking): Promise<"sent" | "already
     const mark = new URLSearchParams({ "metadata[confirm_mail]": "1" });
     await stripe(`/payment_intents/${b.paymentIntent}`, key, { method: "POST", body: mark });
     const t = confirmText(b);
-    const transport = nodemailer.createTransport({ service: "gmail", auth: { user, pass } });
+    const transport = mailTransport(user, pass);
     await transport.sendMail({
       from: `"Beyond Nakasendo (Kiso Ride)" <${user}>`,
       to: b.email,
