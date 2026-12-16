@@ -1,10 +1,10 @@
 /** Owner only: change a luggage-bus request (days, places, bags, name, language) before accepting.
  *  The key k comes from the link in our own 【受諾用】 mail. Same request no., new signed pay link. */
 import { NextResponse, type NextRequest } from "next/server";
-import { decodeReq, encodeReq, LB_MAX_DAYS, type LbReq } from "../../../lib/lb-request";
+import { decodeReq, encodeReq, LB_MAX_DAYS, EMAIL_RE, type LbReq } from "../../../lib/lb-request";
 import { checkReq } from "../../../lib/lb-check";
 import { alreadyPaid, payUrl } from "../../../lib/lb-sign";
-import { acceptReplyLb, lbAdminOk } from "../../../lib/lb-accept";
+import { acceptReplyLb, lbAdminOk, lbDecideUrl } from "../../../lib/lb-accept";
 import { sendD2 } from "../../../lib/d2";
 import { lbEvent } from "../../../lib/lb-d2";
 
@@ -23,6 +23,8 @@ export async function POST(req: NextRequest) {
     ...base,
     lang: body.lang === "en" ? "en" : body.lang === "ja" ? "ja" : base.lang,
     name: str(body.name, 80) || base.name,
+    email: EMAIL_RE.test(str(body.email, 120)) ? str(body.email, 120) : base.email,
+    payBy: undefined,
     bags: Number(body.bags) || base.bags,
     legs: legsIn.map((l: Record<string, unknown>) => ({
       date: str(l.date, 10),
@@ -43,7 +45,7 @@ export async function POST(req: NextRequest) {
     const link = payUrl((req.headers.get("host") ?? "").toLowerCase(), next.lang, encodeReq(next));
     if (!link) return NextResponse.json({ error: "not configured" }, { status: 503 });
     await sendD2({ ...lbEvent("requested", next, check.qs, check.total, check.list), note: "社長が変えて受けた（/adjust）" });
-    return NextResponse.json({ ok: true, price: check.total, list: check.list, payUrl: link, reply: acceptReplyLb(next, check.qs, check.total, link) });
+    return NextResponse.json({ ok: true, price: check.total, list: check.list, payUrl: link, reply: acceptReplyLb(next, check.qs, check.total, link), decideUrl: next.email ? lbDecideUrl((req.headers.get("host") ?? "").toLowerCase(), encodeReq(next)) : null });
   } catch {
     return NextResponse.json({ error: "確認できませんでした。少し待ってもう一度。" }, { status: 502 });
   }

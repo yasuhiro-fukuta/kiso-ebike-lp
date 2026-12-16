@@ -1,5 +1,5 @@
 import { LbNav, LbFooter } from "./lb-chrome";
-import { decodeReq, yenText, LB_MAIL } from "../../lib/lb-request";
+import { decodeReq, yenText, LB_MAIL, payExpired, payByText } from "../../lib/lb-request";
 import { reqSigOk, alreadyPaid } from "../../lib/lb-sign";
 import { checkReq } from "../../lib/lb-check";
 import { ARRIVE_BY } from "../luggage-bus";
@@ -14,8 +14,9 @@ export async function PayView({ lang, r, s }: { lang: Lang; r?: string; s?: stri
   const l: Lang = req?.lang ?? lang;
   const ja = l === "ja";
   const key = process.env.STRIPE_SECRET_KEY;
+  const expired = ok && payExpired(req!.payBy);
   const paid = ok && key ? await alreadyPaid(key, req!.id).catch(() => false) : false;
-  const check = ok && !paid ? await checkReq(req!, key).catch(() => null) : null;
+  const check = ok && !paid && !expired ? await checkReq(req!, key).catch(() => null) : null;
 
   let head: string;
   let note: string | null = null;
@@ -26,6 +27,9 @@ export async function PayView({ lang, r, s }: { lang: Lang; r?: string; s?: stri
       : `Please open the link in our email again, or write to ${LB_MAIL}.`;
   } else if (paid) {
     head = ja ? "このご予約はお支払い済みです。" : "This booking is already paid.";
+  } else if (expired) {
+    head = ja ? "お支払いの期限が過ぎました。" : "The payment deadline has passed.";
+    note = ja ? "この枠は自動で外れました。ご希望でしたら、ページから改めてご依頼ください。" : "The space was released. If you'd still like to book, please send a new request.";
   } else if (!check) {
     head = ja ? "いま確認できませんでした。" : "We couldn't check this right now.";
     note = ja ? "少し待ってから、もう一度このページを開いてください。" : "Please open this page again in a moment.";
@@ -34,7 +38,7 @@ export async function PayView({ lang, r, s }: { lang: Lang; r?: string; s?: stri
     note = `${check.message} ${ja ? `${LB_MAIL} までご連絡ください。` : `Please write to ${LB_MAIL}.`}`;
   } else {
     head = ja ? "内容を確かめて、お支払いください。" : "Check the details and pay.";
-    note = ja ? "お支払いの時点で予約が確定します。" : "Your booking is confirmed when you pay.";
+    note = (ja ? "お支払いの時点で予約が確定します。" : "Your booking is confirmed when you pay.") + (req!.payBy ? ` ${ja ? `期限：${payByText(req!.payBy, "ja")}` : `Please pay ${payByText(req!.payBy, "en")}.`}` : "");
   }
   const c = check && check.ok ? check : null;
   const multi = (req?.legs.length ?? 0) > 1;

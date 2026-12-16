@@ -6,7 +6,8 @@ export const GUIDE_MAIL = "ravnicaguild@gmail.com";
 
 export type GuideReq = { id: string; lang: Lang; tour: TourId; date: string; riders: number; name: string; email?: string; stay?: string; note?: string; payBy?: string };
 
-export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export { EMAIL_RE } from "./pay-by";
+import { EMAIL_RE } from "./pay-by";
 
 const enc = (s: string) => {
   const bytes = new TextEncoder().encode(s);
@@ -156,15 +157,4 @@ export function guideCancelMail(lang: Lang, v: { id?: string; date: string; name
 
 export { yen };
 
-/** Pay-by time set when we accept: 48 hours later, but no later than 23:00 (JST) the day before the tour. */
-export function payDeadline(date: string, now = new Date()): string {
-  const in48 = now.getTime() + 48 * 3600_000;
-  const eve = Date.parse(`${date}T23:00:00+09:00`) - 86400_000;
-  const t = new Date(Math.min(in48, eve) + 9 * 3600_000);
-  return `${t.toISOString().slice(0, 16)}+09:00`;
-}
-export const payExpired = (payBy: string | undefined, now = Date.now()) => !!payBy && now > Date.parse(payBy);
-export const payByText = (payBy: string, lang: Lang) => {
-  const [d, hm] = payBy.slice(0, 16).split("T");
-  return lang === "ja" ? `${d} ${hm}（日本時間）まで` : `by ${hm} on ${d} (Japan time)`;
-};
+export { payDeadline, payExpired, payByText } from "./pay-by";

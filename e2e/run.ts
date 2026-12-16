@@ -8,7 +8,7 @@ import { spawn, execSync, type ChildProcess } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, existsSync } from "node:fs";
 import { encodeGuide } from "../src/lib/guide-request";
 import { createHmac } from "node:crypto";
-import { encodeReq } from "../src/lib/lb-request";
+import { encodeReq, decodeReq } from "../src/lib/lb-request";
 
 const APP = 3999;
 const FAKE = 4999;
@@ -367,6 +367,49 @@ async function lb() {
     const u = new URL(payUrl);
     const x = await post("/api/lb-checkout", { r: u.searchParams.get("r"), s: u.searchParams.get("s"), agree: true });
     must(x.status === 409, `status ${x.status}`);
+  });
+  // Accept / decline with one button
+  const ra = { ...r, id: "LB-0101-E2EF", email: "lb-accept@example.com", legs: [{ ...r.legs[0], date: lbDay(40) }] };
+  await check("荷物運び（承認）：受諾用メールの承認リンク→承認でお客様へ支払いリンクと期限が届く", async () => {
+    const x0 = await post("/api/lb-request", { r: encodeReq(ra) });
+    must(x0.status === 200, `status ${x0.status} ${JSON.stringify(x0.json)}`);
+    const m = mailWith(`【受諾用】ラゲッジバス予約依頼 ${ra.id}`)[0];
+    const d = links(m?.text).find((l) => l.includes("/decide?"));
+    must(d, "承認リンクが無い");
+    const p = text((await get(local(d))).html);
+    must(p.includes(ra.id) && p.includes(ra.email), "社内ページの中身が違う");
+    const u = new URL(d);
+    const bad = await post("/api/lb-decide", { r: u.searchParams.get("r"), k: "0".repeat(32), a: "accept" });
+    must(bad.status === 403, `偽キー ${bad.status}`);
+    const x = await post("/api/lb-decide", { r: u.searchParams.get("r"), k: u.searchParams.get("k"), a: "accept" });
+    must(x.status === 200 && x.json.done === "accepted", `status ${x.status} ${JSON.stringify(x.json)}`);
+    const g = mails().filter((y) => y.to === ra.email);
+    must(g.length === 1 && g[0].bcc === OWNER, `${g.length}通`);
+    must((g[0].text ?? "").includes("お支払いの期限"), "期限が無い");
+    const pl = links(g[0].text).find((l) => l.includes("/pay?"));
+    must(pl, "支払いリンクが無い");
+    const back = decodeReq(new URL(pl).searchParams.get("r"));
+    must(back?.payBy, "リンクに期限が入っていない");
+    const d2 = (await (await fetch(`${fake}/__d2`)).json()) as { kind: string; ref: string; pay_by?: string }[];
+    must(d2.some((y) => y.ref === ra.id && y.kind === "approved" && y.pay_by), "ドルフィンに承認が無い");
+  });
+  await check("荷物運び（期限切れ）：期限を過ぎたリンクでは払えない（410）", async () => {
+    const code = encodeReq({ ...ra, id: "LB-0101-E2EX", payBy: "2020-01-01T00:00+09:00" });
+    const sig = createHmac("sha256", "sk_test_e2e_fake").update(`lb-pay:${code}`).digest("hex").slice(0, 32);
+    const x = await post("/api/lb-checkout", { r: code, s: sig, agree: true });
+    must(x.status === 410, `status ${x.status}`);
+    const p = text((await get(`/lb/ja/pay?r=${code}&s=${sig}`)).html);
+    must(p.includes("期限が過ぎました"), "期限切れの表示が無い");
+  });
+  await check("荷物運び（お断り）：お断りでお客様へ自動でメールが届く", async () => {
+    const rd = { ...ra, id: "LB-0101-E2ED", email: "lb-decline@example.com", legs: [{ ...r.legs[0], date: lbDay(45) }] };
+    await post("/api/lb-request", { r: encodeReq(rd) });
+    const m = mailWith(`【受諾用】ラゲッジバス予約依頼 ${rd.id}`)[0];
+    const u = new URL(links(m?.text).find((l) => l.includes("/decide?")) ?? "http://x/");
+    const x = await post("/api/lb-decide", { r: u.searchParams.get("r"), k: u.searchParams.get("k"), a: "decline" });
+    must(x.status === 200 && x.json.done === "declined", `status ${x.status} ${JSON.stringify(x.json)}`);
+    const g = mails().filter((y) => y.to === rd.email);
+    must(g.length === 1 && (g[0].text ?? "").includes("お受けできません"), `${g.length}通`);
   });
   const r2 = { ...r, id: "LB-0101-E2EC", legs: [{ ...r.legs[0], date: lbDay(60) }] };
   let adj = "";

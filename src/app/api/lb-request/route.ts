@@ -7,7 +7,7 @@ import { mailTransport } from "../../../lib/mailer";
 import { decodeReq, encodeReq, yenText, LB_MAIL } from "../../../lib/lb-request";
 import { checkReq } from "../../../lib/lb-check";
 import { payUrl } from "../../../lib/lb-sign";
-import { acceptReplyLb, legLines, lbAdjustUrl } from "../../../lib/lb-accept";
+import { acceptReplyLb, legLines, lbAdjustUrl, lbDecideUrl } from "../../../lib/lb-accept";
 import { sendD2 } from "../../../lib/d2";
 import { lbEvent } from "../../../lib/lb-d2";
 
@@ -31,6 +31,7 @@ export async function POST(req: NextRequest) {
   const multi = r.legs.length > 1;
   const reply = acceptReplyLb(r, check.qs, check.total, link).split("\n");
   const adjust = lbAdjustUrl((req.headers.get("host") ?? "").toLowerCase(), code);
+  const decide = r.email ? lbDecideUrl((req.headers.get("host") ?? "").toLowerCase(), code) : null;
   const bookingNames = r.legs.flatMap((l, i) => [
     ...(l.fromBooking ? [`${multi ? `${i + 1}日目 ` : ""}出発の宿の予約名：${l.fromBooking}`] : []),
     ...(l.toBooking ? [`${multi ? `${i + 1}日目 ` : ""}届け先の宿の予約名：${l.toBooking}`] : []),
@@ -41,12 +42,21 @@ export async function POST(req: NextRequest) {
     "",
     `受付番号：${r.id}`,
     `氏名：${r.name}`,
+    ...(r.email ? [`メール：${r.email}`] : []),
     `個数：${r.bags}個`,
     ...legLines(r, check.qs, "ja"),
     ...bookingNames,
     `請求額：${yenText(check.total)}（定価 ${yenText(check.list)}）`,
     "",
-    "■ 受ける場合：お客様のメールに返信して、下の文をそのまま貼って送ってください。",
+    ...(decide
+      ? [
+          "■ 承認・お断り（ボタン1つ。お客様のメールへ自動で送ります。承認すると支払いリンクと期限が届きます）：",
+          decide,
+          "（このリンクは社内用。お客様に送らない）",
+          "",
+          "■ 手で返信する場合：お客様のメールに返信して、下の文をそのまま貼って送ってください。",
+        ]
+      : ["■ 受ける場合：お客様のメールに返信して、下の文をそのまま貼って送ってください。"]),
     "--------",
     ...reply,
     "--------",

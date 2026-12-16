@@ -28,7 +28,7 @@ import { LbDatePicker } from "./lb-date-picker";
 import { quoteLb, needsInnBooking } from "../lb-booking";
 import { LB_COMPENSATION_YEN, LB_COMPENSATION_PERSON_YEN } from "../lb-config";
 import { gmailComposeUrl, mailtoUrl, openMail, reserveTab } from "../../lib/mail-open";
-import { encodeReq, newReqId, requestMail, LB_MAIL, LB_MAX_DAYS, type LbReq } from "../../lib/lb-request";
+import { encodeReq, newReqId, requestMail, LB_MAIL, LB_MAX_DAYS, EMAIL_RE, type LbReq } from "../../lib/lb-request";
 import { firstShortDay, maxBagsForTrip } from "../../lib/lb-legs";
 
 type Lang = "en" | "ja";
@@ -236,6 +236,7 @@ export function LbPlanner({ lang }: { lang: Lang }) {
   const [date, setDate] = useState("");
   const [bags, setBags] = useState("1");
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [presetId, setPresetId] = useState<string | null>(null);
   // Re-mount the pickers when a preset is applied, so their typed text resets.
   const [gen, setGen] = useState(0);
@@ -298,6 +299,7 @@ export function LbPlanner({ lang }: { lang: Lang }) {
   });
   if (date && short >= 0) missing.push(dayLabel(short) + (ja ? "この日は満室か、残りが足りません。別の日をお選びください" : "that day is full or short of room"));
   if (!name.trim()) missing.push(ja ? "お名前を入れてください" : "Enter your name");
+  if (!EMAIL_RE.test(email.trim())) missing.push(ja ? "メールアドレスを入れてください" : "Enter your email address");
   const ready = missing.length === 0 && rows.every((r) => r.q.kind === "instant");
   const total = rows.reduce((x, r) => x + (r.est?.total ?? 0), 0);
   const list = rows.reduce((x, r) => x + (r.est?.list ?? 0), 0);
@@ -315,6 +317,7 @@ export function LbPlanner({ lang }: { lang: Lang }) {
       id: newReqId(),
       lang,
       name: name.trim(),
+      email: email.trim(),
       bags: nBags,
       legs: legs.map((l, i) => ({
         date: rows[i].legDate,
@@ -485,6 +488,10 @@ export function LbPlanner({ lang }: { lang: Lang }) {
         <label className={`wide${tried && !name.trim() ? " lb-missing" : ""}`}>
           <span>{ja ? "氏名" : "Your name"}</span>
           <input id="lbb-name" type="text" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+        </label>
+        <label className={`wide${tried && !EMAIL_RE.test(email.trim()) ? " lb-missing" : ""}`}>
+          <span>{ja ? "メールアドレス（お支払いのリンクをここへ送ります）" : "Email (we send the payment link here)"}</span>
+          <input id="lbb-email" type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" />
         </label>
       </div>
       {legs.some((l) => needsInnBooking(l.from) || needsInnBooking(l.to)) && (

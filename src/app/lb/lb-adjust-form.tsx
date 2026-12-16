@@ -7,12 +7,13 @@ import type { LbReq, LbLeg } from "../../lib/lb-request";
 /** Owner only (link from our 【受諾用】 mail): change the request, get a new pay link and the reply to paste. */
 export default function LbAdjustForm({ code, k, init, points }: { code: string; k: string; init: LbReq; points: string[] }) {
   const [name, setName] = useState(init.name);
+  const [email, setEmail] = useState(init.email ?? "");
   const [bags, setBags] = useState(init.bags);
   const [lang, setLang] = useState<string>(init.lang);
   const [legs, setLegs] = useState<LbLeg[]>(init.legs);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [out, setOut] = useState<{ price: number; list: number; reply: string } | null>(null);
+  const [out, setOut] = useState<{ price: number; list: number; reply: string; decideUrl?: string | null } | null>(null);
   const [copied, setCopied] = useState(false);
   const touch = () => {
     setOut(null);
@@ -29,7 +30,7 @@ export default function LbAdjustForm({ code, k, init, points }: { code: string; 
     const res = await fetch("/api/lb-adjust", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ r: code, k, name, bags, lang, legs }),
+      body: JSON.stringify({ r: code, k, name, email, bags, lang, legs }),
     }).catch(() => null);
     const j = res ? await res.json().catch(() => ({})) : {};
     if (!res || !res.ok) setErr(j.error ?? "作れませんでした。");
@@ -53,6 +54,7 @@ export default function LbAdjustForm({ code, k, init, points }: { code: string; 
       <p>受付番号 {init.id}。直すと料金と空きを計算し直し、新しい支払いリンクと返信文を作ります。先に払われた場合、この番号では二重に払えません。</p>
       <datalist id="lb-points">{points.map((p) => <option key={p} value={p} />)}</datalist>
       <label>お名前 <input value={name} onChange={(e) => { setName(e.target.value); touch(); }} /></label>
+      <label>お客様のメール <input type="email" value={email} onChange={(e) => { setEmail(e.target.value); touch(); }} /></label>
       <label>個数{" "}
         <select value={bags} onChange={(e) => { setBags(Number(e.target.value)); touch(); }}>
           {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}個</option>)}
@@ -83,6 +85,11 @@ export default function LbAdjustForm({ code, k, init, points }: { code: string; 
       {out && (
         <div style={{ display: "grid", gap: ".5rem" }}>
           <p>請求額 {yen(out.price)}{out.list > out.price ? `（定価 ${yen(out.list)}）` : ""}。お客様のメールに返信して、下の文を貼って送ってください。</p>
+          {out.decideUrl && (
+            <p>
+              <a href={out.decideUrl}>この内容で承認・送信の画面へ（お客様へ自動で送ります）</a>
+            </p>
+          )}
           <textarea readOnly value={out.reply} rows={16} style={{ width: "100%", fontSize: 13 }} />
           <button type="button" onClick={copy}><Copy size={13} /> {copied ? "コピーしました" : "返信文をコピー"}</button>
         </div>

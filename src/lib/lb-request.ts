@@ -20,7 +20,9 @@ export type LbLeg = {
 
 /** Everything we need to rebuild the booking later (the pay link carries this).
  *  2026-12-13 社長「二日目を予約することができなくなりましたが？」：1件の依頼に何日分でも入る。 */
-export type LbReq = { id: string; lang: Lang; name: string; bags: number; legs: LbLeg[] };
+export type LbReq = { id: string; lang: Lang; name: string; bags: number; legs: LbLeg[]; email?: string; payBy?: string };
+import { EMAIL_RE } from "./pay-by";
+export { EMAIL_RE, payDeadline, payExpired, payByText } from "./pay-by";
 export const LB_MAX_DAYS = 7;
 
 const b64urlEncode = (s: string) => {
@@ -43,7 +45,10 @@ export function encodeReq(r: LbReq): string {
     if (l.toPlace) o.tp = l.toPlace;
     return o;
   });
-  return b64urlEncode(JSON.stringify({ i: r.id, l: r.lang, n: r.name, b: r.bags, g }));
+  const o: Record<string, unknown> = { i: r.id, l: r.lang, n: r.name, b: r.bags, g };
+  if (r.email) o.e = r.email;
+  if (r.payBy) o.v = r.payBy;
+  return b64urlEncode(JSON.stringify(o));
 }
 
 export function decodeReq(code: string | undefined | null): LbReq | null {
@@ -61,7 +66,9 @@ export function decodeReq(code: string | undefined | null): LbReq | null {
       fromPlace: s(x.fp) || undefined,
       toPlace: s(x.tp) || undefined,
     }));
-    const r: LbReq = { id: s(o.i, 20), lang: o.l === "ja" ? "ja" : "en", name: s(o.n), bags: Number(o.b), legs };
+    const r: LbReq = { id: s(o.i, 20), lang: o.l === "ja" ? "ja" : "en", name: s(o.n), bags: Number(o.b), legs, email: s(o.e, 120) || undefined, payBy: s(o.v, 30) || undefined };
+    if (r.email && !EMAIL_RE.test(r.email)) return null;
+    if (r.payBy && Number.isNaN(Date.parse(r.payBy))) return null;
     if (!/^LB-\d{4}-[A-Z0-9]{4}$/.test(r.id) || !r.name) return null;
     if (!Number.isInteger(r.bags) || r.bags < 1 || r.bags > 20) return null;
     if (legs.some((l) => !/^\d{4}-\d{2}-\d{2}$/.test(l.date) || !l.from || !l.to)) return null;
@@ -131,6 +138,7 @@ export function requestMail(r: LbReq, prices: LegPrice[]) {
         "",
         `受付番号：${r.id}`,
         `氏名：${r.name}`,
+        ...(r.email ? [`メール：${r.email}`] : []),
         `個数：${r.bags}個`,
         "",
         ...legLines,
@@ -144,6 +152,7 @@ export function requestMail(r: LbReq, prices: LegPrice[]) {
         "",
         `Request no.: ${r.id}`,
         `Name: ${r.name}`,
+        ...(r.email ? [`Email: ${r.email}`] : []),
         `Bags: ${r.bags}`,
         "",
         ...legLines,

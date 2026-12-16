@@ -6,7 +6,7 @@
  *  PaymentIntents read). Without it the API answers 503. */
 import { NextResponse, type NextRequest } from "next/server";
 import { stripeBase } from "../../../lib/stripe-base";
-import { decodeReq } from "../../../lib/lb-request";
+import { decodeReq, payExpired } from "../../../lib/lb-request";
 import { reqSigOk, alreadyPaid } from "../../../lib/lb-sign";
 import { checkReq } from "../../../lib/lb-check";
 import { CANCEL_POLICY } from "../../luggage-bus";
@@ -42,6 +42,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "This payment link is not valid. / このお支払いリンクは使えません。" }, { status: 403 });
   const lang: Lang = r.lang;
   const ja = lang === "ja";
+  if (payExpired(r.payBy))
+    return NextResponse.json({ error: ja ? "お支払いの期限が過ぎたため、この枠は外れました。ページから改めてご依頼ください。" : "The payment deadline has passed and the space was released. Please send a new request." }, { status: 410 });
   if (body.agree !== true)
     return NextResponse.json(
       { error: ja ? "キャンセルポリシーと補償への同意にチェックを入れてください。" : "Please tick the box to agree to the cancellation policy and compensation terms." },
@@ -107,6 +109,7 @@ export async function POST(req: NextRequest) {
       if (l.toPlace) meta[multi ? `${k}to_place` : "to_place_name"] = l.toPlace;
     });
     meta.agreed_cancel_policy = "7d_free_then_100";
+    if (r.email) meta.email = r.email;
     meta.list_price_jpy = String(check.list);
     meta.charged_price_jpy = String(check.total);
     if (!multi && qs[0].nextDay) meta.delivery = "next_day";

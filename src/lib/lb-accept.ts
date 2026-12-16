@@ -1,7 +1,7 @@
 /** Server only: the acceptance reply we paste to the guest, and the owner-only change link. */
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { CANCEL_POLICY } from "../app/luggage-bus";
-import { yenText, type LbReq } from "./lb-request";
+import { yenText, payByText, type LbReq } from "./lb-request";
 
 type Q = { from: { label: string }; to: { label: string }; nextDay: boolean };
 
@@ -28,6 +28,7 @@ export function acceptReplyLb(r: LbReq, qs: Q[], total: number, link: string): s
         ...legLines(r, qs, "ja"),
         `下のページでお支払いいただくと、予約が確定します（${yenText(total)}）。`,
         link,
+        ...(r.payBy ? [`お支払いの期限：${payByText(r.payBy, "ja")}。期限を過ぎるとこの枠は自動で外れます。`] : []),
         "",
         `キャンセル：${CANCEL_POLICY.ja}`,
         "テキストの返信は原則6時間以内です。当日のお急ぎはお電話ください（+81 90-3839-2354、WhatsApp通話可）。",
@@ -42,6 +43,7 @@ export function acceptReplyLb(r: LbReq, qs: Q[], total: number, link: string): s
         ...legLines(r, qs, "en"),
         `Your booking is confirmed when you pay on this page (${yenText(total)}):`,
         link,
+        ...(r.payBy ? [`Please pay ${payByText(r.payBy, "en")}. After that the space is released automatically.`] : []),
         "",
         `Cancellation: ${CANCEL_POLICY.en}`,
         "We usually reply to messages within 6 hours. If anything is urgent on the day, please call us (+81 90-3839-2354, WhatsApp calls OK).",
@@ -73,4 +75,28 @@ export function lbAdjustUrl(host: string, code: string): string | null {
 export function lbSite(host: string): string {
   const onLb = host.includes("luggagebusnakasendo.com");
   return onLb ? "https://luggagebusnakasendo.com" : `https://${host}/lb`;
+}
+
+/** Owner-only page with the accept / decline buttons (same key as the change page). */
+export function lbDecideUrl(host: string, code: string): string | null {
+  const k = signAdmin(code);
+  if (!k) return null;
+  const onLb = host.includes("luggagebusnakasendo.com");
+  const origin = onLb ? "https://luggagebusnakasendo.com" : `https://${host}`;
+  return `${origin}${onLb ? "" : "/lb"}/decide?r=${code}&k=${k}`;
+}
+
+/** The mail we send when we can't take the request. */
+export function declineReplyLb(r: LbReq, site: string): { subject: string; text: string } {
+  const ja = r.lang === "ja";
+  const days = r.legs.map((l) => l.date).join(", ");
+  return ja
+    ? {
+        subject: `ラゲッジバス中山道のご予約依頼について（${r.id}）`,
+        text: [`${r.name} 様`, "", "ご予約依頼ありがとうございます。", `申し訳ありませんが、${days} はお受けできません。`, "ほかの日をご希望でしたら、ページから改めてご依頼ください。", `${site}/ja/book`, "", "Yakkun / Luggage Bus Nakasendo"].join("\n"),
+      }
+    : {
+        subject: `About your Luggage Bus Nakasendo request (${r.id})`,
+        text: [`Dear ${r.name},`, "", "Thank you for your booking request.", `We're sorry, but we can't take ${days}.`, "If other dates work for you, please send a new request here:", `${site}/book`, "", "Yakkun / Luggage Bus Nakasendo"].join("\n"),
+      };
 }
