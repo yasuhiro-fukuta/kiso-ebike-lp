@@ -305,14 +305,42 @@ async function lb() {
     const x = await post("/api/lb-checkout", { r: u.searchParams.get("r"), s: u.searchParams.get("s"), agree: true });
     must(x.status === 409, `status ${x.status}`);
   });
-  await check("荷物運び（変更）：受諾用メールに変更リンクがあり、日付・個数を直すと新しい支払いリンクと返信文が出る", async () => {
-    const r2 = { ...r, id: "LB-0101-E2EC", legs: [{ ...r.legs[0], date: lbDay(60) }] };
+  const r2 = { ...r, id: "LB-0101-E2EC", legs: [{ ...r.legs[0], date: lbDay(60) }] };
+  let adj = "";
+  await check("荷物運び（変更）：受諾用メールの変更リンクで依頼内容が入ったページが開く", async () => {
     await post("/api/lb-request", { r: encodeReq(r2) });
     const m = mailWith(r2.id).find((y) => y.to === OWNER);
-    const adj = links(m?.text).find((l) => l.includes("/adjust?"));
+    adj = links(m?.text).find((l) => l.includes("/adjust?")) ?? "";
     must(adj, "変更リンクが無い");
     const h = (await get(local(adj))).html;
     must(h.includes(`value="${r2.legs[0].date}"`), "日付が入っていない");
+  });
+  await check("荷物運び（変更）：別の日・3個・2日分に直すと新しい支払いリンクと返信文が出る", async () => {
+    const u = new URL(adj);
+    const nd = lbDay(70);
+    const legs = [
+      { date: nd, from: r.legs[0].from, to: r.legs[0].to },
+      { date: addDays(nd, 1), from: r.legs[1].from, to: r.legs[1].to },
+    ];
+    const x = await post("/api/lb-adjust", { r: u.searchParams.get("r"), k: u.searchParams.get("k"), name: r2.name, bags: 3, lang: "ja", legs });
+    must(x.status === 200, `status ${x.status} ${JSON.stringify(x.json)}`);
+    const reply = String(x.json.reply);
+    must(reply.includes(nd) && reply.includes(addDays(nd, 1)) && reply.includes("荷物3個"), "返信文に日付・個数が無い");
+    const price = Number(x.json.price);
+    must(price > 0 && reply.includes(`¥${price.toLocaleString("en-US")}`), `返信文の金額が計算結果 ${price} と違う`);
+    const p = text((await get(local(String(x.json.payUrl)))).html);
+    must(p.includes(nd) && p.includes(`¥${price.toLocaleString("en-US")}`), "新しい支払いページの内容が違う");
+  });
+  await check("荷物運び（変更）：鍵を変えると使えない（403）", async () => {
+    const u = new URL(adj);
+    const x = await post("/api/lb-adjust", { r: u.searchParams.get("r"), k: "0".repeat(32), bags: 3 });
+    must(x.status === 403, `status ${x.status}`);
+  });
+  await check("荷物運び（変更）：月曜には直せない（409）", async () => {
+    const u = new URL(adj);
+    const mon = (() => { let d = lbDay(80); while (new Date(`${d}T00:00:00Z`).getUTCDay() !== 1) d = addDays(d, 1); return d; })();
+    const x = await post("/api/lb-adjust", { r: u.searchParams.get("r"), k: u.searchParams.get("k"), legs: [{ date: mon, from: r.legs[0].from, to: r.legs[0].to }] });
+    must(x.status === 409, `status ${x.status} ${JSON.stringify(x.json)}`);
   });
 }
 

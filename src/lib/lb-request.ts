@@ -156,19 +156,20 @@ export function requestMail(r: LbReq, prices: LegPrice[]) {
 /** The cancellation-request mail (also filled in for the guest). */
 export function cancelMail(
   lang: Lang,
-  v: { date: string; name: string; route: string; bags: string; reason: string },
+  v: { id?: string; date: string; name: string; route: string; bags: string; reason: string },
   refund: string,
 ) {
   const ja = lang === "ja";
   const subject = ja
-    ? `【キャンセル依頼】ラゲッジバス ${v.date} ${v.name}`
-    : `Cancellation request: Luggage Bus ${v.date}, ${v.name}`;
+    ? `【キャンセル依頼】ラゲッジバス ${v.date} ${v.name}${v.id ? `（${v.id}）` : ""}`
+    : `Cancellation request: Luggage Bus ${v.date}, ${v.name}${v.id ? ` (${v.id})` : ""}`;
   const lines = ja
     ? [
         "ラゲッジバス中山道 御中",
         "",
         "下の予約のキャンセルをお願いします。",
         "",
+        ...(v.id ? [`受付番号：${v.id}`] : []),
         `日付（荷物を置く日）：${v.date}`,
         `氏名（予約の名前）：${v.name}`,
         ...(v.route ? [`区間：${v.route}`] : []),
@@ -183,6 +184,7 @@ export function cancelMail(
         "",
         "Please cancel my booking below.",
         "",
+        ...(v.id ? [`Request no.: ${v.id}`] : []),
         `Date (the day I leave my bags): ${v.date}`,
         `Name on the booking: ${v.name}`,
         ...(v.route ? [`Route: ${v.route}`] : []),

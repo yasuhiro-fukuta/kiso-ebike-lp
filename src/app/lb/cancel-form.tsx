@@ -8,9 +8,18 @@ import { gmailComposeUrl, mailtoUrl, openMail, reserveTab } from "../../lib/mail
 import { cancelMail, lbCancelRefund, LB_MAIL } from "../../lib/lb-request";
 
 /** Cancellation request: the guest fills a few boxes, we open their mail app with the mail written. */
-export function LbCancelForm({ lang }: { lang: "en" | "ja" }) {
+export type LbCancelInit = { id?: string; date?: string; name?: string; route?: string; bags?: string };
+
+export function LbCancelForm({ lang, init }: { lang: "en" | "ja"; init?: LbCancelInit }) {
   const ja = lang === "ja";
-  const [v, setV] = useState({ date: "", name: "", route: "", bags: "", reason: "" });
+  const [v, setV] = useState({
+    id: (init?.id ?? "").slice(0, 20),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(init?.date ?? "") ? init!.date! : "",
+    name: (init?.name ?? "").slice(0, 80),
+    route: (init?.route ?? "").slice(0, 300),
+    bags: /^\d{1,2}$/.test(init?.bags ?? "") ? init!.bags! : "",
+    reason: "",
+  });
   const [tried, setTried] = useState(false);
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -51,6 +60,7 @@ export function LbCancelForm({ lang }: { lang: "en" | "ja" }) {
 
   return (
     <div className="lb-req-card">
+      {v.id && <p className="lb-req-small">{ja ? `受付番号：${v.id}` : `Request no.: ${v.id}`}</p>}
       <label className={`lb-req-field${tried && !v.date ? " lb-missing" : ""}`}>
         <span>{ja ? "日付（荷物を置く日）" : "Date (the day you leave your bags)"}</span>
         <input type="date" value={v.date} onChange={set("date")} />

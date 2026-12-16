@@ -1,5 +1,7 @@
 import { CheckCircle2, Camera, Clock, MessageCircle, Building2 } from "lucide-react";
+import { headers } from "next/headers";
 import { stripeBase } from "../../lib/stripe-base";
+import { loadPaidLb, sendLbConfirmOnce } from "../../lib/lb-confirm";
 import { LbNav, LbFooter } from "./lb-chrome";
 import { WHATSAPP_URL, WHATSAPP_URL_JA } from "../site";
 import { DROP_BY, ARRIVE_BY, CANCEL_POLICY } from "../luggage-bus";
@@ -23,6 +25,9 @@ export async function BookedView({ lang, sessionId }: { lang: Lang; sessionId?: 
   const ja = lang === "ja";
   const s = await loadSession(sessionId);
   const paid = s?.payment_status === "paid";
+  const host = ((await headers()).get("host") ?? "").toLowerCase();
+  const b = paid ? await loadPaidLb(sessionId, host).catch(() => null) : null;
+  const mail = b ? await sendLbConfirmOnce(b) : "off";
   const m = (s?.metadata ?? {}) as Record<string, string>;
   const wa = ja ? WHATSAPP_URL_JA : WHATSAPP_URL;
   const nLegs = (m.legs ?? "").split(";").filter(Boolean).length;
@@ -40,9 +45,13 @@ export async function BookedView({ lang, sessionId }: { lang: Lang; sessionId?: 
         </h1>
         <p>
           {paid
-            ? ja
-              ? "お支払いありがとうございます。領収書はメールで届きます。"
-              : "Thank you for your payment. Your receipt is on its way by email."
+            ? b && (mail === "sent" || mail === "already")
+              ? ja
+                ? `お支払いありがとうございます。確認メールを ${b.email} にお送りしました。`
+                : `Thank you for your payment. A confirmation email is on its way to ${b.email}.`
+              : ja
+                ? "お支払いありがとうございます。確認メールを送れませんでした。このページを保存してください（ご予約はこちらでも記録しています）。"
+                : "Thank you for your payment. We couldn't send the confirmation email, so please keep this page (we have your booking on record)."
             : ja
               ? "お支払いが確認できしだい、この画面が「予約が確定しました」に変わります。少し待ってから再読み込みしてください。"
               : "Once we see your payment, this page changes to \"confirmed\". Please reload in a moment."}
@@ -126,7 +135,7 @@ export async function BookedView({ lang, sessionId }: { lang: Lang; sessionId?: 
           {ja
             ? `キャンセル:${CANCEL_POLICY.ja}急ぎはお電話ください(+81 90-3839-2354、WhatsApp通話可)。`
             : `Cancellation: ${CANCEL_POLICY.en} Urgent? Call us: +81 90-3839-2354 (WhatsApp calls OK).`}{" "}
-          <a href="cancel">{ja ? "キャンセルの依頼はこちら" : "Request a cancellation"}</a>
+          <a href={b?.cancelLink ?? "cancel"}>{ja ? "キャンセルの依頼はこちら（確認メールにも同じリンクがあります）" : "Request a cancellation (same link in your confirmation email)"}</a>
         </p>
       </section>
 

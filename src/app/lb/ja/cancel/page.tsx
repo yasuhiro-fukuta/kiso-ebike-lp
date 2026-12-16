@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/ja/cancel", languages: { en: "/cancel", ja: "/ja/cancel" } },
 };
 
-export default function Page() {
-  return <CancelView lang="ja" />;
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const q = await searchParams;
+  return <CancelView lang="ja" init={{ id: q.id, date: q.date, name: q.name, route: q.route, bags: q.bags }} />;
 }

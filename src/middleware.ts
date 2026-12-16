@@ -27,7 +27,7 @@ export function middleware(req: NextRequest) {
     };
     if (gone[pathname]) return NextResponse.redirect(`${LB_ORIGIN}${gone[pathname]}${search}`, 308);
     // The booking box posts here from the LB domain itself.
-    if (pathname === "/api/lb-checkout" || pathname === "/api/lb-request" || pathname === "/api/lb-availability") return NextResponse.next();
+    if (pathname === "/api/lb-checkout" || pathname === "/api/lb-request" || pathname === "/api/lb-availability" || pathname === "/api/lb-adjust") return NextResponse.next();
     const map: Record<string, string> = {
       "/": "/lb",
       "/ja": "/lb/ja",
@@ -44,6 +44,7 @@ export function middleware(req: NextRequest) {
       "/ja/pay": "/lb/ja/pay",
       "/cancel": "/lb/cancel",
       "/ja/cancel": "/lb/ja/cancel",
+      "/adjust": "/lb/adjust",
       "/ja/faq": "/lb/ja/faq",
       "/other-services": "/lb/other-services",
       "/ja/other-services": "/lb/ja/other-services",

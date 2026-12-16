@@ -7,7 +7,7 @@ import { mailTransport } from "../../../lib/mailer";
 import { decodeReq, encodeReq, yenText, LB_MAIL } from "../../../lib/lb-request";
 import { checkReq } from "../../../lib/lb-check";
 import { payUrl } from "../../../lib/lb-sign";
-import { CANCEL_POLICY } from "../../luggage-bus";
+import { acceptReplyLb, legLines, lbAdjustUrl } from "../../../lib/lb-accept";
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
@@ -26,44 +26,8 @@ export async function POST(req: NextRequest) {
   if (!link || !user || !pass) return NextResponse.json({ ok: true, mailed: false });
 
   const multi = r.legs.length > 1;
-  const legText = (lang: "ja" | "en") =>
-    check.qs.map((q, i) => {
-      const l = r.legs[i];
-      const from = `${q.from.label}${l.fromPlace ? `（${l.fromPlace}）` : ""}`;
-      const to = `${q.to.label}${l.toPlace ? `（${l.toPlace}）` : ""}`;
-      return lang === "ja"
-        ? `${multi ? `${i + 1}日目 ` : ""}${l.date} ${from} → ${to}${q.nextDay ? "（翌日のお届け）" : ""}`
-        : `${multi ? `Day ${i + 1}: ` : ""}${l.date} ${from} → ${to}${q.nextDay ? " (delivered the next day)" : ""}`;
-    });
-  const reply = ja
-    ? [
-        `${r.name} 様`,
-        "",
-        "ラゲッジバス中山道へのご予約依頼ありがとうございます。",
-        `荷物${r.bags}個、次の内容でお受けできます。`,
-        ...legText("ja"),
-        `下のページでお支払いいただくと、予約が確定します（${yenText(check.total)}）。`,
-        link,
-        "",
-        `キャンセル：${CANCEL_POLICY.ja}`,
-        "テキストの返信は原則6時間以内です。当日のお急ぎはお電話ください（+81 90-3839-2354、WhatsApp通話可）。",
-        "",
-        "Yakkun / Luggage Bus Nakasendo",
-      ]
-    : [
-        `Dear ${r.name},`,
-        "",
-        "Thank you for your booking request with Luggage Bus Nakasendo.",
-        `We can take ${r.bags} bag${r.bags > 1 ? "s" : ""} as below:`,
-        ...legText("en"),
-        `Your booking is confirmed when you pay on this page (${yenText(check.total)}):`,
-        link,
-        "",
-        `Cancellation: ${CANCEL_POLICY.en}`,
-        "We usually reply to messages within 6 hours. If anything is urgent on the day, please call us (+81 90-3839-2354, WhatsApp calls OK).",
-        "",
-        "Yakkun / Luggage Bus Nakasendo",
-      ];
+  const reply = acceptReplyLb(r, check.qs, check.total, link).split("\n");
+  const adjust = lbAdjustUrl((req.headers.get("host") ?? "").toLowerCase(), code);
   const bookingNames = r.legs.flatMap((l, i) => [
     ...(l.fromBooking ? [`${multi ? `${i + 1}日目 ` : ""}出発の宿の予約名：${l.fromBooking}`] : []),
     ...(l.toBooking ? [`${multi ? `${i + 1}日目 ` : ""}届け先の宿の予約名：${l.toBooking}`] : []),
@@ -75,7 +39,7 @@ export async function POST(req: NextRequest) {
     `受付番号：${r.id}`,
     `氏名：${r.name}`,
     `個数：${r.bags}個`,
-    ...legText("ja"),
+    ...legLines(r, check.qs, "ja"),
     ...bookingNames,
     `請求額：${yenText(check.total)}（定価 ${yenText(check.list)}）`,
     "",
@@ -83,6 +47,10 @@ export async function POST(req: NextRequest) {
     "--------",
     ...reply,
     "--------",
+    "",
+    "■ 日付・個数・区間・名前を変えて受ける場合（メールでのやり取りで変わったとき）：",
+    "下のページで直すと、料金を計算し直した新しい支払いリンクと、貼る返信文が出ます（このリンクは社内用。お客様に送らない）。",
+    adjust ?? "（作れませんでした）",
     "",
     "■ 受けない場合：お客様のメールに、お断りの返信をしてください（このメールは捨ててかまいません）。",
     "依頼ボタンを押したあとメールを送らなかったお客様もいます。お客様のメールが届いた分だけ対応してください。",

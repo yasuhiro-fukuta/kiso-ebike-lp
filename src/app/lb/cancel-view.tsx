@@ -1,7 +1,7 @@
 import { LbNav, LbFooter } from "./lb-chrome";
-import { LbCancelForm } from "./cancel-form";
+import { LbCancelForm, type LbCancelInit } from "./cancel-form";
 
-export function CancelView({ lang }: { lang: "en" | "ja" }) {
+export function CancelView({ lang, init }: { lang: "en" | "ja"; init?: LbCancelInit }) {
   const ja = lang === "ja";
   return (
     <div className="lp lbx lbx-page">
@@ -11,7 +11,7 @@ export function CancelView({ lang }: { lang: "en" | "ja" }) {
         <p>{ja ? "日付とお名前を入れて、メールで送るだけです。" : "Enter the date and your name, then send it by email."}</p>
       </header>
       <main className="lbx-page-body">
-        <LbCancelForm lang={lang} />
+        <LbCancelForm lang={lang} init={init} />
       </main>
       <LbFooter lang={lang} />
     </div>
