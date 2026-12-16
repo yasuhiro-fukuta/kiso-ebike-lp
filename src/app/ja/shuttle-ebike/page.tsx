@@ -138,13 +138,11 @@ export default function JaShuttleEbikePage() {
         </p>
 
         <div className="square-embed">
-          <a
-            href="/ja/book?s=pack"
-            className="booking-cta"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <MessageCircle size={18} /> パッケージをWhatsAppで予約
+          <a href="/ja/rental/book" className="booking-cta">
+            <MessageCircle size={18} /> E-bikeを予約する
+          </a>
+          <a href="https://luggagebusnakasendo.com/ja/book" className="booking-cta">
+            <MessageCircle size={18} /> 荷物運びを依頼する
           </a>
         </div>
 

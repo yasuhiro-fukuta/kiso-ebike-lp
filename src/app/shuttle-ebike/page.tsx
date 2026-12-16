@@ -159,13 +159,11 @@ export default function ShuttleEbikePage() {
         </p>
 
         <div className="square-embed">
-          <a
-            href="/book?s=pack"
-            className="booking-cta"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <MessageCircle size={18} /> Book the package on WhatsApp
+          <a href="/rental/book" className="booking-cta">
+            <MessageCircle size={18} /> Book the e-bikes
+          </a>
+          <a href="https://luggagebusnakasendo.com/book" className="booking-cta">
+            <MessageCircle size={18} /> Request the luggage shuttle
           </a>
         </div>
 
