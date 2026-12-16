@@ -5,6 +5,7 @@ import { mailTransport } from "../../../lib/mailer";
 import { decodeGuide, encodeGuide } from "../../../lib/guide-request";
 import { acceptReply, checkGuide, guideAdjustUrl, guidePayUrl } from "../../../lib/guide-server";
 import { tourOf, priceText } from "../../guide-booking";
+import { sendD2 } from "../../../lib/d2";
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
@@ -17,6 +18,7 @@ export async function POST(req: NextRequest) {
   if (!check.ok) return NextResponse.json({ error: check.message }, { status: 409 });
 
   const t = tourOf(r.tour)!;
+  await sendD2({ source: "SITE_GUIDE", kind: "requested", ref: r.id, item: r.tour === "morning" ? "GUIDE_MORNING" : "GUIDE_DOWNHILL", name: r.name, lang: r.lang, start_date: r.date, people: r.riders, amount: check.price, list: check.list ?? undefined, note: [r.stay && `宿：${r.stay}`, r.note].filter(Boolean).join(" / ") || undefined });
   const link = guidePayUrl((req.headers.get("host") ?? "").toLowerCase(), r.lang, encodeGuide(r));
   const user = process.env.GMAIL_USER;
   const pass = process.env.GMAIL_APP_PASSWORD;

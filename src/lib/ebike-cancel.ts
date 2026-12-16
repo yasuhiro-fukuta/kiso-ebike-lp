@@ -6,6 +6,7 @@ import { stripeBase } from "./stripe-base";
 import { mailTransport } from "./mailer";
 import { jstNow, spotLabel, yen, type Lang } from "../app/ebike-booking";
 import { stripe } from "./ebike-stock";
+import { sendD2 } from "./d2";
 
 /** Signature for the cancel link, so only the person who got the confirmation email can cancel. */
 export function cancelToken(paymentIntent: string): string {
@@ -123,6 +124,7 @@ export async function cancelBooking(v: CancelView): Promise<{ ok: true; refunded
     });
     await stripe(`/payment_intents/${v.paymentIntent}`, key, { method: "POST", body: mark });
     await mailCancel(v).catch(() => null);
+    await sendD2({ source: "SITE_EBIKE", kind: "refunded", ref: v.paymentIntent, item: "EBIKE", payment: { id: v.paymentIntent, amount: v.paid, refunded: v.alreadyRefunded + v.refundAmount } });
     return { ok: true, refunded: v.refundAmount };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "failed" };

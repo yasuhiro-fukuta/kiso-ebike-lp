@@ -5,6 +5,8 @@ import { decodeReq, encodeReq, LB_MAX_DAYS, type LbReq } from "../../../lib/lb-r
 import { checkReq } from "../../../lib/lb-check";
 import { alreadyPaid, payUrl } from "../../../lib/lb-sign";
 import { acceptReplyLb, lbAdminOk } from "../../../lib/lb-accept";
+import { sendD2 } from "../../../lib/d2";
+import { lbEvent } from "../../../lib/lb-d2";
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
@@ -40,6 +42,7 @@ export async function POST(req: NextRequest) {
     if (!check.ok) return NextResponse.json({ error: check.message }, { status: 409 });
     const link = payUrl((req.headers.get("host") ?? "").toLowerCase(), next.lang, encodeReq(next));
     if (!link) return NextResponse.json({ error: "not configured" }, { status: 503 });
+    await sendD2({ ...lbEvent("requested", next, check.qs, check.total, check.list), note: "社長が変えて受けた（/adjust）" });
     return NextResponse.json({ ok: true, price: check.total, list: check.list, payUrl: link, reply: acceptReplyLb(next, check.qs, check.total, link) });
   } catch {
     return NextResponse.json({ error: "確認できませんでした。少し待ってもう一度。" }, { status: 502 });

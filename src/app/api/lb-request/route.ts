@@ -8,6 +8,8 @@ import { decodeReq, encodeReq, yenText, LB_MAIL } from "../../../lib/lb-request"
 import { checkReq } from "../../../lib/lb-check";
 import { payUrl } from "../../../lib/lb-sign";
 import { acceptReplyLb, legLines, lbAdjustUrl } from "../../../lib/lb-accept";
+import { sendD2 } from "../../../lib/d2";
+import { lbEvent } from "../../../lib/lb-d2";
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
@@ -19,6 +21,7 @@ export async function POST(req: NextRequest) {
   if (!check) return NextResponse.json({ error: "check failed" }, { status: 502 });
   if (!check.ok) return NextResponse.json({ error: check.message }, { status: 409 });
 
+  await sendD2(lbEvent("requested", r, check.qs, check.total, check.list));
   const code = encodeReq(r);
   const link = payUrl((req.headers.get("host") ?? "").toLowerCase(), r.lang, code);
   const user = process.env.GMAIL_USER;

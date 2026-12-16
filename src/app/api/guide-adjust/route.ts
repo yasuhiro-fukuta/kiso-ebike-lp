@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { decodeGuide, encodeGuide, type GuideReq } from "../../../lib/guide-request";
 import { acceptReply, adminSigOk, checkGuide, guidePaid, guidePayUrl } from "../../../lib/guide-server";
 import { tourOf } from "../../guide-booking";
+import { sendD2 } from "../../../lib/d2";
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
@@ -31,6 +32,7 @@ export async function POST(req: NextRequest) {
     const newCode = encodeGuide(next);
     const link = guidePayUrl((req.headers.get("host") ?? "").toLowerCase(), next.lang, newCode);
     if (!link) return NextResponse.json({ error: "not configured" }, { status: 503 });
+    await sendD2({ source: "SITE_GUIDE", kind: "requested", ref: next.id, item: next.tour === "morning" ? "GUIDE_MORNING" : "GUIDE_DOWNHILL", name: next.name, lang: next.lang, start_date: next.date, people: next.riders, amount: check.price, list: check.list ?? undefined, note: "社長が変えて受けた（/guided/adjust）" });
     return NextResponse.json({ ok: true, price: check.price, list: check.list, payUrl: link, reply: acceptReply(next, link, check.price) });
   } catch {
     return NextResponse.json({ error: "確認できませんでした。少し待ってもう一度。" }, { status: 502 });

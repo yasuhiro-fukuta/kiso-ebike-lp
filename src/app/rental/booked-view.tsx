@@ -4,6 +4,7 @@ import { SiteNav, SiteFooter } from "../chrome";
 import { CONSENT_FORM_URL, HOURS, SIZE_LABEL, yen, type Lang } from "../ebike-booking";
 import { loadPaidBooking, sendConfirmOnce } from "../../lib/ebike-confirm";
 import { PHONE, PHONE_TEL, SUPPORT_MAILTO } from "../site";
+import { sendD2 } from "../../lib/d2";
 
 /** Shown after Stripe Checkout. Says "confirmed" only when Stripe says the payment went through,
  *  and sends the confirmation email the first time it is shown. */
@@ -12,6 +13,7 @@ export async function EbikeBookedView({ lang, sessionId }: { lang: Lang; session
   const host = (await headers()).get("host") ?? "nakasendo-ebike.com";
   const b = await loadPaidBooking(sessionId, `https://${host}`);
   const mail = b ? await sendConfirmOnce(b) : "off";
+  if (b) await sendD2({ source: "SITE_EBIKE", kind: "paid", ref: b.paymentIntent, item: "EBIKE", name: b.name, email: b.email, lang: b.lang, start_date: b.date, end_date: b.date, start_place: b.start, end_place: b.finish, qty: b.large + b.small, large: b.large, small: b.small, amount: b.total, payment: { id: b.paymentIntent, amount: b.total } });
 
   return (
     <div className="lp">

@@ -395,6 +395,33 @@ async function ebike() {
   });
 }
 
+type Ev = { source: string; kind: string; ref: string; item: string; legs?: unknown[]; payment?: { id: string; refunded?: number }; amount?: number; email?: string };
+const d2 = async (): Promise<Ev[]> => (await (await fetch(`${fake}/__d2`)).json()) as Ev[];
+
+async function d2checks() {
+  await check("新ドルフィン：ガイドの依頼・支払い・変えて受けたが届く", async () => {
+    const e = await d2();
+    must(e.some((x) => x.source === "SITE_GUIDE" && x.kind === "requested" && x.ref === "GT-0101-E2EA"), "依頼が無い");
+    const paid = e.find((x) => x.source === "SITE_GUIDE" && x.kind === "paid" && x.ref === "GT-0101-E2EA");
+    must(paid && paid.payment?.id?.startsWith("pi_") && paid.amount === 28000 && paid.email === "guide-guest@example.com", `支払いの知らせが違う ${JSON.stringify(paid)}`);
+    must(e.some((x) => x.kind === "requested" && x.ref === "GT-0101-E2EC" && (x as { people?: number }).people === 6), "変えて受けた（6名）が無い");
+  });
+  await check("新ドルフィン：荷物運びの依頼（2日分）・支払いが届く", async () => {
+    const e = await d2();
+    const req = e.find((x) => x.source === "SITE_LB" && x.kind === "requested" && x.ref === "LB-0101-E2EA");
+    must(req && (req.legs ?? []).length === 2, "2日分の依頼が無い");
+    must(e.some((x) => x.source === "SITE_LB" && x.kind === "paid" && x.ref === "LB-0101-E2EA" && (x.legs ?? []).length === 2), "支払いが無い");
+    must(e.some((x) => x.source === "SITE_LB" && x.ref === "LB-0101-E2EC" && (x.legs ?? []).length === 2), "変えて受けた（2日分）が無い");
+  });
+  await check("新ドルフィン：E-bikeの支払いと返金が届く", async () => {
+    const e = await d2();
+    const paid = e.find((x) => x.source === "SITE_EBIKE" && x.kind === "paid");
+    must(paid && paid.ref.startsWith("pi_"), "支払いが無い");
+    const ref = e.find((x) => x.source === "SITE_EBIKE" && x.kind === "refunded" && x.ref === paid.ref);
+    must(ref && (ref.payment?.refunded ?? 0) > 0, "返金が無い");
+  });
+}
+
 async function main() {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
@@ -405,6 +432,8 @@ async function main() {
     GMAIL_USER: OWNER,
     GMAIL_APP_PASSWORD: "e2e-not-a-password",
     MAIL_CAPTURE_FILE: MAILS,
+    D2_URL: `${fake}/d2`,
+    D2_API_TOKEN: "d2-e2e-token",
     NEXT_TELEMETRY_DISABLED: "1",
   };
   if (!process.argv.includes("--no-build")) {
@@ -421,6 +450,7 @@ async function main() {
   if (!only || only === "lb") await lb();
   if (!only || only === "ebike") await ebike();
   if (!only || only === "site") await site();
+  if (!only) await d2checks();
 
   const bad = results.filter((x) => !x.ok);
   console.log(`\n${results.length - bad.length}/${results.length} passed`);

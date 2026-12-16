@@ -4,6 +4,7 @@ import { stripeBase } from "../../lib/stripe-base";
 import { loadPaidLb, sendLbConfirmOnce } from "../../lib/lb-confirm";
 import { LbNav, LbFooter } from "./lb-chrome";
 import { DROP_BY, ARRIVE_BY, CANCEL_POLICY } from "../luggage-bus";
+import { sendD2 } from "../../lib/d2";
 
 type Lang = "en" | "ja";
 
@@ -27,6 +28,7 @@ export async function BookedView({ lang, sessionId }: { lang: Lang; sessionId?: 
   const host = ((await headers()).get("host") ?? "").toLowerCase();
   const b = paid ? await loadPaidLb(sessionId, host).catch(() => null) : null;
   const mail = b ? await sendLbConfirmOnce(b) : "off";
+  if (b) await sendD2({ source: "SITE_LB", kind: "paid", ref: b.reqId, item: "LUGGAGE", name: b.name, email: b.email, lang: b.lang, qty: b.bags, amount: b.total, legs: b.legs.map((l) => ({ date: l.date, from: l.from, to: l.to, nextDay: l.nextDay })), payment: { id: b.paymentIntent, amount: b.total } });
   const m = (s?.metadata ?? {}) as Record<string, string>;
   const nLegs = (m.legs ?? "").split(";").filter(Boolean).length;
   const multi = nLegs > 1;

@@ -10,6 +10,7 @@ const id = (p) => `${p}_test_${(++n).toString().padStart(6, "0")}`;
 const sessions = new Map();
 const intents = new Map();
 const idem = new Map();
+const d2events = []; // the new Dolphin (Apps Script) stand-in: POST /d2 {token, op:"event", event}
 
 // "a[b][c]=1" form keys -> nested object
 function nest(params) {
@@ -61,6 +62,13 @@ http
     const p = url.pathname;
     try {
       // --- test helpers
+      if (p === "/__d2") return send(res, 200, d2events);
+      if (p === "/d2" && req.method === "POST") {
+        const b = JSON.parse(raw || "{}");
+        if (b.token !== "d2-e2e-token") return send(res, 200, { ok: false, error: "forbidden" });
+        d2events.push(b.event);
+        return send(res, 200, { ok: true });
+      }
       if (p === "/__state") return send(res, 200, { sessions: [...sessions.values()], intents: [...intents.values()] });
       let m = p.match(/^\/__pay\/(cs_[\w]+)$/);
       if (m && req.method === "POST") {
