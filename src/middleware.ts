@@ -16,8 +16,18 @@ export function middleware(req: NextRequest) {
       const rest = pathname.slice(3) || "/";
       return NextResponse.redirect(`${LB_ORIGIN}${rest}${search}`, 308);
     }
+    // Pages folded into the FAQ (2026-11-25): send old links there.
+    const gone: Record<string, string> = {
+      "/prices": "/faq",
+      "/how": "/faq",
+      "/policy": "/faq",
+      "/ja/prices": "/ja/faq",
+      "/ja/how": "/ja/faq",
+      "/ja/policy": "/ja/faq",
+    };
+    if (gone[pathname]) return NextResponse.redirect(`${LB_ORIGIN}${gone[pathname]}${search}`, 308);
     // The booking box posts here from the LB domain itself.
-    if (pathname === "/api/lb-checkout" ) return NextResponse.next();
+    if (pathname === "/api/lb-checkout" || pathname === "/api/lb-request" || pathname === "/api/lb-availability") return NextResponse.next();
     const map: Record<string, string> = {
       "/": "/lb",
       "/ja": "/lb/ja",
@@ -25,6 +35,16 @@ export function middleware(req: NextRequest) {
       "/robots.txt": "/lb/robots.txt",
       "/booked": "/lb/booked",
       "/ja/booked": "/lb/ja/booked",
+      "/book": "/lb/book",
+      "/ja/book": "/lb/ja/book",
+      "/calendar": "/lb/calendar",
+      "/ja/calendar": "/lb/ja/calendar",
+      "/faq": "/lb/faq",
+      "/pay": "/lb/pay",
+      "/ja/pay": "/lb/ja/pay",
+      "/cancel": "/lb/cancel",
+      "/ja/cancel": "/lb/ja/cancel",
+      "/ja/faq": "/lb/ja/faq",
       "/other-services": "/lb/other-services",
       "/ja/other-services": "/lb/ja/other-services",
     };

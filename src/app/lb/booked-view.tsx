@@ -24,9 +24,11 @@ export async function BookedView({ lang, sessionId }: { lang: Lang; sessionId?: 
   const paid = s?.payment_status === "paid";
   const m = (s?.metadata ?? {}) as Record<string, string>;
   const wa = ja ? WHATSAPP_URL_JA : WHATSAPP_URL;
+  const nLegs = (m.legs ?? "").split(";").filter(Boolean).length;
+  const multi = nLegs > 1;
 
   return (
-    <div className="lp">
+    <div className="lp lbx lbx-page">
       <LbNav lang={lang} />
       <header className="page-head">
         <span className="eyebrow">{ja ? "ご予約" : "Your booking"}</span>
@@ -41,8 +43,8 @@ export async function BookedView({ lang, sessionId }: { lang: Lang; sessionId?: 
               ? "お支払いありがとうございます。領収書はメールで届きます。"
               : "Thank you for your payment. Your receipt is on its way by email."
             : ja
-              ? "確定のお知らせはWhatsAppでお送りします。しばらくしても届かないときは、下のWhatsAppからご連絡ください。"
-              : "We'll confirm on WhatsApp. If you don't hear from us soon, message us below."}
+              ? "お支払いが確認できしだい、この画面が「予約が確定しました」に変わります。少し待ってから再読み込みしてください。"
+              : "Once we see your payment, this page changes to \"confirmed\". Please reload in a moment."}
         </p>
       </header>
 
@@ -51,9 +53,21 @@ export async function BookedView({ lang, sessionId }: { lang: Lang; sessionId?: 
           <div className="lb-table-wrap">
             <table className="lb-table lb-compare">
               <tbody>
-                <tr><th scope="row">{ja ? "日付" : "Date"}</th><td className="us">{m.date}</td></tr>
-                <tr><th scope="row">{ja ? "預ける" : "Drop off"}</th><td className="us">{m.from}</td></tr>
-                <tr><th scope="row">{ja ? "受け取る" : "Collect"}</th><td className="us">{m.to}</td></tr>
+                {multi ? (
+                  Array.from({ length: nLegs }, (_, i) => {
+                    const k = `d${i + 1}_`;
+                    return (
+                      <tr key={k}>
+                        <th scope="row">{ja ? `${i + 1}日目 ${m[`${k}date`] ?? ""}` : `Day ${i + 1}: ${m[`${k}date`] ?? ""}`}</th>
+                        <td className="us">{m[`${k}from`]} → {m[`${k}to`]}</td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr><th scope="row">{ja ? "日付" : "Date"}</th><td className="us">{m.date}</td></tr>
+                )}
+                {!multi && <tr><th scope="row">{ja ? "預ける" : "Drop off"}</th><td className="us">{m.from}</td></tr>}
+                {!multi && <tr><th scope="row">{ja ? "受け取る" : "Collect"}</th><td className="us">{m.to}</td></tr>}
                 <tr><th scope="row">{ja ? "個数" : "Bags"}</th><td className="us">{m.bags}</td></tr>
                 {m.from_inn_booking_name && (
                   <tr><th scope="row">{ja ? "出発の宿の予約名" : "Departure inn booking name"}</th><td className="us">{m.from_inn_booking_name}</td></tr>
@@ -61,6 +75,7 @@ export async function BookedView({ lang, sessionId }: { lang: Lang; sessionId?: 
                 {m.to_inn_booking_name && (
                   <tr><th scope="row">{ja ? "届け先の宿の予約名" : "Destination inn booking name"}</th><td className="us">{m.to_inn_booking_name}</td></tr>
                 )}
+                {!multi && (
                 <tr>
                   <th scope="row">{ja ? "届く時刻" : "Arrives"}</th>
                   <td className="us">
@@ -69,6 +84,7 @@ export async function BookedView({ lang, sessionId }: { lang: Lang; sessionId?: 
                       : ja ? `当日の${ARRIVE_BY}まで` : `By ${ARRIVE_BY} the same day`}
                   </td>
                 </tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -107,8 +123,9 @@ export async function BookedView({ lang, sessionId }: { lang: Lang; sessionId?: 
         <p className="drop-note">
           <CheckCircle2 size={14} />{" "}
           {ja
-            ? `キャンセル:${CANCEL_POLICY.ja}急ぎはWhatsAppでお電話ください(+81 90-3839-2354)。`
-            : `Cancellation: ${CANCEL_POLICY.en} Urgent? Call us on WhatsApp: +81 90-3839-2354.`}
+            ? `キャンセル:${CANCEL_POLICY.ja}急ぎはお電話ください(+81 90-3839-2354、WhatsApp通話可)。`
+            : `Cancellation: ${CANCEL_POLICY.en} Urgent? Call us: +81 90-3839-2354 (WhatsApp calls OK).`}{" "}
+          <a href="cancel">{ja ? "キャンセルの依頼はこちら" : "Request a cancellation"}</a>
         </p>
       </section>
 
