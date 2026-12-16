@@ -291,6 +291,10 @@ async function lb() {
     const m = mails().filter((x) => x.to === email);
     must(m.length === 1, `${m.length}通`);
     must((m[0].text ?? "").includes(r.id), "受付番号が無い");
+    must((m[0].text ?? "").includes("写真") && !(m[0].text ?? "").includes("WhatsAppで送"), "写真の案内が無いか、WhatsAppで送る案内が残っている");
+  });
+  await check("荷物運び：確定画面に「WhatsAppで写真」が無い", async () => {
+    must(!text((await get(booked)).html).includes("WhatsAppで写真"), "残っている");
   });
   await check("荷物運び：確定メールのキャンセルリンクで内容が入った依頼ページが開く", async () => {
     const m = mails().find((x) => x.to === email);
@@ -345,6 +349,14 @@ async function lb() {
 }
 
 /* ------------------------------------------------------------------ e-bike rental */
+async function site() {
+  await check("サイト：パッケージ欄にWhatsApp予約ボタンが無く、E-bikeと荷物運びの依頼ページへのボタンがある", async () => {
+    const h = text((await get("/ja/shuttle-ebike")).html);
+    must(!h.includes("パッケージをWhatsAppで予約"), "WhatsApp予約ボタンが残っている");
+    must(h.includes("E-bikeを予約する") && h.includes("荷物運びを依頼する"), "新しいボタンが無い");
+  });
+}
+
 async function ebike() {
   const date = futureDay(30);
   const email = "ebike-guest@example.com";
@@ -408,6 +420,7 @@ async function main() {
   if (!only || only === "guide") await guide();
   if (!only || only === "lb") await lb();
   if (!only || only === "ebike") await ebike();
+  if (!only || only === "site") await site();
 
   const bad = results.filter((x) => !x.ok);
   console.log(`\n${results.length - bad.length}/${results.length} passed`);

@@ -14,6 +14,8 @@ import {
   Menu,
   X,
   MessageCircle,
+  Bike,
+  Package,
   ChevronDown,
   Share2,
   Link2,
@@ -390,14 +392,11 @@ export function AllInOnePack({
           </li>
         </ul>
         <div className="allinone-actions">
-          <a
-            href={ja ? "/ja/book?s=pack" : "/book?s=pack"}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="allinone-cta"
-          >
-            <MessageCircle size={16} />{" "}
-            {ja ? "パッケージをWhatsAppで予約" : "Book the package on WhatsApp"}
+          <Link href={ja ? "/ja/rental/book" : "/rental/book"} className="allinone-cta">
+            <Bike size={16} /> {ja ? "E-bikeを予約する" : "Book the e-bikes"}
+          </Link>
+          <a href={ja ? "https://luggagebusnakasendo.com/ja/book" : "https://luggagebusnakasendo.com/book"} className="allinone-cta">
+            <Package size={16} /> {ja ? "荷物運びを依頼する" : "Request the luggage shuttle"}
           </a>
           {link && (
             <Link

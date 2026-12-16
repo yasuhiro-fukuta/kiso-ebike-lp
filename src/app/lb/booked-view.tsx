@@ -1,9 +1,8 @@
-import { CheckCircle2, Camera, Clock, MessageCircle, Building2 } from "lucide-react";
+import { CheckCircle2, Camera, Clock, Building2 } from "lucide-react";
 import { headers } from "next/headers";
 import { stripeBase } from "../../lib/stripe-base";
 import { loadPaidLb, sendLbConfirmOnce } from "../../lib/lb-confirm";
 import { LbNav, LbFooter } from "./lb-chrome";
-import { WHATSAPP_URL, WHATSAPP_URL_JA } from "../site";
 import { DROP_BY, ARRIVE_BY, CANCEL_POLICY } from "../luggage-bus";
 
 type Lang = "en" | "ja";
@@ -29,7 +28,6 @@ export async function BookedView({ lang, sessionId }: { lang: Lang; sessionId?: 
   const b = paid ? await loadPaidLb(sessionId, host).catch(() => null) : null;
   const mail = b ? await sendLbConfirmOnce(b) : "off";
   const m = (s?.metadata ?? {}) as Record<string, string>;
-  const wa = ja ? WHATSAPP_URL_JA : WHATSAPP_URL;
   const nLegs = (m.legs ?? "").split(";").filter(Boolean).length;
   const multi = nLegs > 1;
 
@@ -106,7 +104,7 @@ export async function BookedView({ lang, sessionId }: { lang: Lang; sessionId?: 
         <div className="mini-grid cols2">
           <div className="mini-card lb-way">
             <h3><Camera size={20} /> {ja ? "荷物の写真を送る" : "Send a photo of each bag"}</h3>
-            <p>{ja ? "荷物1個につき1枚、WhatsAppで送ってください。" : "One photo per bag, on WhatsApp."}</p>
+            <p>{ja ? "荷物1個につき1枚、確定メールへの返信に添付して送ってください。" : "One photo per bag: reply to your confirmation email with the photos attached."}</p>
           </div>
           <div className="mini-card lb-way">
             <h3><Clock size={20} /> {ja ? "当日、駅に預ける" : "Drop off on the day"}</h3>
@@ -124,11 +122,6 @@ export async function BookedView({ lang, sessionId }: { lang: Lang; sessionId?: 
                 : "We let the departure and destination inns know ahead of time. You don't need to tell them yourself."}
             </p>
           </div>
-        </div>
-        <div className="pay-row" style={{ marginTop: "1.2rem" }}>
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="stay-cta">
-            <MessageCircle size={16} /> {ja ? "WhatsAppで写真を送る" : "Send photos on WhatsApp"}
-          </a>
         </div>
         <p className="drop-note">
           <CheckCircle2 size={14} />{" "}

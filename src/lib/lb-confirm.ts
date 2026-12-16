@@ -74,6 +74,9 @@ export function lbConfirmText(b: PaidLb) {
 ${rows.join("\n")}
 お支払い：${yenText(b.total)}（支払い済み）
 
+■ 荷物の写真
+荷物1個につき1枚、このメールへの返信に添付して送ってください。
+
 ■ 当日
 朝${DROP_BY}まで（前日の夕方でも可）に、宿のフロントか玄関、または駅に荷物を置いてください。駅の預かり料は現地払いです。
 出発と届け先の宿には、こちらから連絡します。
@@ -98,6 +101,9 @@ Request no.: ${b.reqId}
 Bags: ${b.bags}
 ${rows.join("\n")}
 Paid: ${yenText(b.total)}
+
+PHOTOS OF YOUR BAGS
+Please reply to this email with one photo per bag attached.
 
 ON THE DAY
 Leave your bags at your inn's front desk or entrance, or at your stop, by ${DROP_BY} (or the evening before). Station holding fees are paid on the spot.
