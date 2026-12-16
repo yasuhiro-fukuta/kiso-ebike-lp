@@ -29,8 +29,6 @@ import {
   PHONE,
   PHONE_TEL,
   FEEDBACK_URL,
-  WHATSAPP_URL,
-  WHATSAPP_URL_JA,
 } from "./site";
 
 export type Lang = "en" | "ja";
@@ -335,12 +333,8 @@ export function SiteNav({ lang = "en" }: { lang?: Lang }) {
             <Link href={SHODO_HREF[lang]} onClick={() => setOpen(false)}>
               {SHODO_LABEL[lang]}
             </Link>
-            <a
-              href={lang === "ja" ? WHATSAPP_URL_JA : WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <MessageCircle size={15} /> WhatsApp
+            <a href={SUPPORT_MAILTO}>
+              <MessageCircle size={15} /> {lang === "ja" ? "メールで問い合わせ" : "Email us"}
             </a>
             <Link href="/ja/recruit" className="nav-recruit" onClick={() => setOpen(false)}>
               {RECRUIT_LABEL[lang]}
