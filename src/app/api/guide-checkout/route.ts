@@ -1,6 +1,6 @@
 /** Guided tours: pay from the signed link we sent (Stripe Checkout). Formal booking = payment. */
 import { NextResponse, type NextRequest } from "next/server";
-import { decodeGuide } from "../../../lib/guide-request";
+import { decodeGuide, payExpired } from "../../../lib/guide-request";
 import { checkGuide, guidePaid, guideSigOk } from "../../../lib/guide-server";
 import { stripe } from "../../../lib/ebike-stock";
 import { tourOf } from "../../guide-booking";
@@ -12,6 +12,8 @@ export async function POST(req: NextRequest) {
   if (!r || !guideSigOk(code, typeof body.s === "string" ? body.s : ""))
     return NextResponse.json({ error: "This payment link is not valid. / このお支払いリンクは使えません。" }, { status: 403 });
   const ja = r.lang === "ja";
+  if (payExpired(r.payBy))
+    return NextResponse.json({ error: ja ? "お支払いの期限が過ぎたため、この枠は外れました。ページから改めてご依頼ください。" : "The payment deadline has passed and the slot was released. Please send a new request." }, { status: 410 });
   if (body.agree !== true)
     return NextResponse.json({ error: ja ? "キャンセルポリシーへの同意にチェックを入れてください。" : "Please tick the box to agree to the cancellation policy." }, { status: 400 });
   const key = process.env.STRIPE_SECRET_KEY;
@@ -33,6 +35,7 @@ export async function POST(req: NextRequest) {
       bikes: String(r.riders),
       name: r.name,
       lang: r.lang,
+      ...(r.email ? { email: r.email } : {}),
       agreed_cancel_policy: "3d_full_1d_half_0",
       charged_price_jpy: String(check.price),
       ...(check.list ? { list_price_jpy: String(check.list) } : {}),

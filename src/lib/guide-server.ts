@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { stripe, freeBikes } from "./ebike-stock";
 import { dateProblem, type Lang } from "../app/ebike-booking";
 import { tourOf, GUIDE_CANCEL_POLICY } from "../app/guide-booking";
-import type { GuideReq } from "./guide-request";
+import { payByText, type GuideReq } from "./guide-request";
 
 export function signGuide(code: string): string | null {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -84,6 +84,47 @@ export function guideAdjustUrl(host: string, code: string): string | null {
   return `${origin}/guided/adjust?r=${code}&k=${k}`;
 }
 
+/** Owner-only page with the accept / decline buttons (same key as the change page). */
+export function guideDecideUrl(host: string, code: string): string | null {
+  const k = signAdmin(code);
+  if (!k) return null;
+  const origin = host.includes("nakasendo-ebike.com") ? "https://nakasendo-ebike.com" : `https://${host}`;
+  return `${origin}/guided/decide?r=${code}&k=${k}`;
+}
+
+/** The mail we send when we can't take the request. */
+export function declineReply(r: GuideReq): { subject: string; text: string } {
+  const t = tourOf(r.tour)!;
+  const ja = r.lang === "ja";
+  return ja
+    ? {
+        subject: `ガイドツアーのご依頼について（${r.id}）`,
+        text: [
+          `${r.name} 様`,
+          "",
+          "ガイドツアーのご依頼ありがとうございます。",
+          `申し訳ありませんが、${r.date} の${t.name.ja}はお受けできません。`,
+          "ほかの日をご希望でしたら、ページから改めてご依頼ください。",
+          "https://nakasendo-ebike.com/ja/guided/book",
+          "",
+          "Yakkun / Beyond Nakasendo",
+        ].join("\n"),
+      }
+    : {
+        subject: `About your guided tour request (${r.id})`,
+        text: [
+          `Dear ${r.name},`,
+          "",
+          "Thank you for your guided tour request.",
+          `We're sorry, but we can't take the ${t.name.en} on ${r.date}.`,
+          "If another day works for you, please send a new request here:",
+          "https://nakasendo-ebike.com/guided/book",
+          "",
+          "Yakkun / Beyond Nakasendo",
+        ].join("\n"),
+      };
+}
+
 /** The reply we paste to the guest when we accept (price is computed by the program). */
 export function acceptReply(r: GuideReq, link: string, price: number): string {
   const t = tourOf(r.tour)!;
@@ -98,6 +139,7 @@ export function acceptReply(r: GuideReq, link: string, price: number): string {
         `${r.date} ${t.name.ja}、${r.riders}名でお受けできます。`,
         `下のページでお支払いいただくと、予約が確定します（${yenT(price)}）。`,
         link,
+        ...(r.payBy ? [`お支払いの期限：${payByText(r.payBy, "ja")}。期限を過ぎるとこの枠は自動で外れます。`] : []),
         "",
         `キャンセル：${policy}`,
         "テキストの返信は原則6時間以内です。当日のお急ぎはお電話ください（+81 90-3839-2354、WhatsApp通話可）。",
@@ -111,6 +153,7 @@ export function acceptReply(r: GuideReq, link: string, price: number): string {
         `We can take it: ${t.name.en}, ${r.date}, ${r.riders} rider${r.riders > 1 ? "s" : ""}.`,
         `Your booking is confirmed when you pay on this page (${yenT(price)}):`,
         link,
+        ...(r.payBy ? [`Please pay ${payByText(r.payBy, "en")}. After that the slot is released automatically.`] : []),
         "",
         `Cancellation: ${policy}`,
         "We usually reply to messages within 6 hours. If anything is urgent on the day, please call us (+81 90-3839-2354, WhatsApp calls OK).",

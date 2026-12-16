@@ -5,7 +5,7 @@ import { Mail, Copy } from "lucide-react";
 import { SiteNav, SiteFooter } from "../chrome";
 import { TOURS, tourOf, GUIDE_CANCEL_POLICY, type TourId } from "../guide-booking";
 import { dateProblem, jstNow, yen, type Lang } from "../ebike-booking";
-import { encodeGuide, newGuideId, guideRequestMail, GUIDE_MAIL } from "../../lib/guide-request";
+import { encodeGuide, newGuideId, guideRequestMail, GUIDE_MAIL, EMAIL_RE } from "../../lib/guide-request";
 import { gmailComposeUrl, mailtoUrl, openMail, reserveTab } from "../../lib/mail-open";
 
 /** Guided tour request (2026-12-13 社長の機能一覧): pick tour, date, riders → our mail app opens filled in. */
@@ -16,6 +16,7 @@ export default function GuideBookForm({ lang }: { lang: Lang }) {
   const [date, setDate] = useState("");
   const [riders, setRiders] = useState(4);
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [stay, setStay] = useState("");
   const [note, setNote] = useState("");
   const [taken, setTaken] = useState<string[] | null>(null);
@@ -42,6 +43,7 @@ export default function GuideBookForm({ lang }: { lang: Lang }) {
     !date && t("Choose a date", "日付を選んでください"),
     dateMsg,
     !name.trim() && t("Enter your name", "お名前を入れてください"),
+    !EMAIL_RE.test(email.trim()) && t("Enter your email address", "メールアドレスを入れてください"),
   ].filter(Boolean) as string[];
   const ready = missing.length === 0;
   const price = tour.price(riders);
@@ -56,7 +58,7 @@ export default function GuideBookForm({ lang }: { lang: Lang }) {
     }
     setSending(true);
     const tab = reserveTab();
-    const r = { id: newGuideId(), lang, tour: tourId, date, riders, name: name.trim(), stay: stay.trim() || undefined, note: note.trim() || undefined };
+    const r = { id: newGuideId(), lang, tour: tourId, date, riders, name: name.trim(), email: email.trim(), stay: stay.trim() || undefined, note: note.trim() || undefined };
     try {
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), 5000);
@@ -140,6 +142,10 @@ export default function GuideBookForm({ lang }: { lang: Lang }) {
           <label className={`bk-field${bad(!name.trim())}`}>
             <span>{t("Name", "お名前")}</span>
             <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder={t("e.g. Alex Smith", "例：山田 太郎")} />
+          </label>
+          <label className={`bk-field${bad(!EMAIL_RE.test(email.trim()))}`}>
+            <span>{t("Email (we send the payment link here)", "メールアドレス（お支払いのリンクをここへ送ります）")}</span>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" placeholder="you@example.com" />
           </label>
           <label className="bk-field">
             <span>

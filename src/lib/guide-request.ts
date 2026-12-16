@@ -4,7 +4,9 @@ import { yen, type Lang } from "../app/ebike-booking";
 
 export const GUIDE_MAIL = "ravnicaguild@gmail.com";
 
-export type GuideReq = { id: string; lang: Lang; tour: TourId; date: string; riders: number; name: string; stay?: string; note?: string };
+export type GuideReq = { id: string; lang: Lang; tour: TourId; date: string; riders: number; name: string; email?: string; stay?: string; note?: string; payBy?: string };
+
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const enc = (s: string) => {
   const bytes = new TextEncoder().encode(s);
@@ -18,6 +20,8 @@ export function encodeGuide(r: GuideReq): string {
   const o: Record<string, unknown> = { i: r.id, l: r.lang, t: r.tour, d: r.date, n: r.riders, m: r.name };
   if (r.stay) o.s = r.stay;
   if (r.note) o.x = r.note;
+  if (r.email) o.e = r.email;
+  if (r.payBy) o.v = r.payBy;
   return enc(JSON.stringify(o));
 }
 
@@ -36,7 +40,11 @@ export function decodeGuide(code: string | undefined | null): GuideReq | null {
       name: s(o.m),
       stay: s(o.s) || undefined,
       note: s(o.x, 300) || undefined,
+      email: s(o.e, 120) || undefined,
+      payBy: s(o.v, 30) || undefined,
     };
+    if (r.email && !EMAIL_RE.test(r.email)) return null;
+    if (r.payBy && Number.isNaN(Date.parse(r.payBy))) return null;
     if (!tour || !/^GT-\d{4}-[A-Z0-9]{4}$/.test(r.id) || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !r.name) return null;
     if (!Number.isInteger(r.riders) || r.riders < tour.minRiders || r.riders > tour.maxRiders) return null;
     return r;
@@ -75,6 +83,7 @@ export function guideRequestMail(r: GuideReq) {
         `日付：${r.date}`,
         `人数：${r.riders}名`,
         `氏名：${r.name}`,
+        ...(r.email ? [`メール：${r.email}`] : []),
         ...(r.stay ? [`前夜・当日の宿：${r.stay}`] : []),
         ...(r.note ? [`連絡事項：${r.note}`] : []),
         `料金の目安：${priceText(t, r.riders, "ja")}`,
@@ -91,6 +100,7 @@ export function guideRequestMail(r: GuideReq) {
         `Date: ${r.date}`,
         `Riders: ${r.riders}`,
         `Name: ${r.name}`,
+        ...(r.email ? [`Email: ${r.email}`] : []),
         ...(r.stay ? [`Where we stay: ${r.stay}`] : []),
         ...(r.note ? [`Notes: ${r.note}`] : []),
         `Estimated price: ${priceText(t, r.riders, "en")}`,
@@ -145,3 +155,16 @@ export function guideCancelMail(lang: Lang, v: { id?: string; date: string; name
 }
 
 export { yen };
+
+/** Pay-by time set when we accept: 48 hours later, but no later than 23:00 (JST) the day before the tour. */
+export function payDeadline(date: string, now = new Date()): string {
+  const in48 = now.getTime() + 48 * 3600_000;
+  const eve = Date.parse(`${date}T23:00:00+09:00`) - 86400_000;
+  const t = new Date(Math.min(in48, eve) + 9 * 3600_000);
+  return `${t.toISOString().slice(0, 16)}+09:00`;
+}
+export const payExpired = (payBy: string | undefined, now = Date.now()) => !!payBy && now > Date.parse(payBy);
+export const payByText = (payBy: string, lang: Lang) => {
+  const [d, hm] = payBy.slice(0, 16).split("T");
+  return lang === "ja" ? `${d} ${hm}（日本時間）まで` : `by ${hm} on ${d} (Japan time)`;
+};

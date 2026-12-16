@@ -3,8 +3,8 @@
  *  Never blocks the guest: without settings, or on any error, it just returns false.
  *  The same event twice is fine (d2 keys bookings by source + ref). */
 export type D2Event = {
-  source: "SITE_EBIKE" | "SITE_GUIDE" | "SITE_LB";
-  kind: "requested" | "paid" | "cancel_requested" | "cancelled" | "refunded";
+  source: "SITE_EBIKE" | "SITE_GUIDE" | "SITE_LB" | "SITE_MEAL";
+  kind: "requested" | "approved" | "declined" | "paid" | "cancel_requested" | "cancelled" | "refunded";
   ref: string;
   item: string;
   name?: string;
@@ -23,6 +23,8 @@ export type D2Event = {
   legs?: { date: string; from: string; to: string; nextDay?: boolean; amount?: number }[];
   payment?: { id: string; amount?: number; refunded?: number };
   note?: string;
+  /** Pay-by time given with the payment link (ISO, +09:00). */
+  pay_by?: string;
 };
 
 export async function sendD2(event: D2Event): Promise<boolean> {

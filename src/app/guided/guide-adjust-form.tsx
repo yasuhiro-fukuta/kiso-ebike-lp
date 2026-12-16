@@ -7,10 +7,10 @@ import type { GuideReq } from "../../lib/guide-request";
 
 /** Owner only (link from our 【受諾用】 mail): change the request, get a new pay link and the reply to paste. */
 export default function GuideAdjustForm({ code, k, init }: { code: string; k: string; init: GuideReq }) {
-  const [v, setV] = useState({ tour: init.tour as string, date: init.date, riders: init.riders, name: init.name, lang: init.lang as string });
+  const [v, setV] = useState({ tour: init.tour as string, date: init.date, riders: init.riders, name: init.name, email: init.email ?? "", lang: init.lang as string });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [out, setOut] = useState<{ price: number; list: number | null; reply: string } | null>(null);
+  const [out, setOut] = useState<{ price: number; list: number | null; reply: string; decideUrl?: string | null } | null>(null);
   const [copied, setCopied] = useState(false);
   const t = tourOf(v.tour)!;
   const riders = Array.from({ length: t.maxRiders - t.minRiders + 1 }, (_, i) => t.minRiders + i);
@@ -83,6 +83,10 @@ export default function GuideAdjustForm({ code, k, init }: { code: string; k: st
               <input value={v.name} onChange={(e) => set({ name: e.target.value })} />
             </label>
             <label className="bk-field">
+              <span>お客様のメール</span>
+              <input type="email" value={v.email} onChange={(e) => set({ email: e.target.value })} />
+            </label>
+            <label className="bk-field">
               <span>返信文の言語</span>
               <select value={v.lang} onChange={(e) => set({ lang: e.target.value })}>
                 <option value="en">English</option>
@@ -100,6 +104,13 @@ export default function GuideAdjustForm({ code, k, init }: { code: string; k: st
                 請求額 ¥{out.price.toLocaleString("en-US")}
                 {out.list && out.list > out.price ? `（定価 ¥${out.list.toLocaleString("en-US")}）` : ""}。お客様のメールに返信して、下の文を貼って送ってください。
               </p>
+              {out.decideUrl && (
+                <p>
+                  <a className="btn btn-primary" href={out.decideUrl}>
+                    この内容で承認・送信の画面へ（お客様へ自動で送ります）
+                  </a>
+                </p>
+              )}
               <textarea readOnly value={out.reply} rows={14} style={{ width: "100%", fontSize: 13 }} />
               <p>
                 <button type="button" className="bk-linkbtn" onClick={copy}>

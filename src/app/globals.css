@@ -2371,3 +2371,8 @@ figure.season-cell .season-tag {
 .lb-cal-d.full { background: #f3e3e0; color: #9a6a62; }
 .lb-cal-d small { display: block; font-size: .55rem; line-height: 1; }
 .lb-bookbox-grid select option:disabled { color: #bbb; }
+
+/* Owner-only decide page: request summary */
+.bk-sum { display: grid; grid-template-columns: 7em 1fr; gap: 6px 12px; margin: 0 0 18px; }
+.bk-sum dt { color: #6b6b6b; }
+.bk-sum dd { margin: 0; overflow-wrap: anywhere; }

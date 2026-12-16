@@ -7,6 +7,7 @@
 import { spawn, execSync, type ChildProcess } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, existsSync } from "node:fs";
 import { encodeGuide } from "../src/lib/guide-request";
+import { createHmac } from "node:crypto";
 import { encodeReq } from "../src/lib/lb-request";
 
 const APP = 3999;
@@ -192,6 +193,64 @@ async function guide() {
     const a = (await fetch(`${app}/api/ebike-availability?date=${date}`).then((y) => y.json())) as { large: number; small: number };
     const b = (await fetch(`${app}/api/ebike-availability?date=${addDays(date, 1)}`).then((y) => y.json())) as { large: number; small: number };
     must(b.large + b.small - (a.large + a.small) === 2, `前後の差 ${b.large + b.small - (a.large + a.small)}`);
+  });
+
+  // Accept / decline with one button (the guest's email is on the request)
+  const ra = { ...r, id: "GT-0101-E2EF", date: futureDay(30), email: "guide-accept@example.com" };
+  let decide = "";
+  await check("ガイド（承認）：受諾用メールに承認・お断りのリンクがあり、内容入りの社内ページが開く", async () => {
+    const x = await post("/api/guide-request", { r: encodeGuide(ra) });
+    must(x.status === 200, `status ${x.status}`);
+    const m = mailWith(`【受諾用】ガイド依頼 ${ra.id}`)[0];
+    must((m?.text ?? "").includes(ra.email), "受諾用メールにお客様のメールが無い");
+    decide = links(m?.text).find((l) => l.includes("/guided/decide?")) ?? "";
+    must(decide, "承認リンクが無い");
+    const p = text((await get(local(decide))).html);
+    must(p.includes(ra.id) && p.includes(ra.email) && p.includes("承認して支払いリンクを送る"), "社内ページの中身が違う");
+  });
+  await check("ガイド（承認）：鍵を変えると承認できない（403）", async () => {
+    const u = new URL(decide);
+    const x = await post("/api/guide-decide", { r: u.searchParams.get("r"), k: "0".repeat(32), a: "accept" });
+    must(x.status === 403, `status ${x.status}`);
+  });
+  let acceptedPay = "";
+  await check("ガイド（承認）：承認でお客様へ支払いリンクと期限が自動で届く（控えは受信箱）", async () => {
+    const u = new URL(decide);
+    const x = await post("/api/guide-decide", { r: u.searchParams.get("r"), k: u.searchParams.get("k"), a: "accept" });
+    must(x.status === 200 && x.json.done === "accepted", `status ${x.status} ${JSON.stringify(x.json)}`);
+    const m = mails().filter((y) => y.to === ra.email && (y.subject ?? "").includes(ra.id));
+    must(m.length === 1, `${m.length}通`);
+    must(m[0].bcc === OWNER, `BCC ${m[0].bcc}`);
+    must((m[0].text ?? "").includes("お支払いの期限") && (m[0].text ?? "").includes("¥28,000"), "期限か金額が無い");
+    acceptedPay = links(m[0].text).find((l) => l.includes("/guided/pay?")) ?? "";
+    must(acceptedPay, "支払いリンクが無い");
+    const p = text((await get(local(acceptedPay))).html);
+    must(p.includes("期限") && p.includes("¥28,000"), "支払いページに期限か金額が無い");
+  });
+  await check("ガイド（承認）：ドルフィンに「承認・期限」が送られる", async () => {
+    const d2 = (await (await fetch(`${fake}/__d2`)).json()) as { kind: string; ref: string; pay_by?: string; email?: string }[];
+    const e = d2.find((y) => y.ref === ra.id && y.kind === "approved");
+    must(e && e.pay_by && e.email === ra.email, `送られていない ${JSON.stringify(e)}`);
+  });
+  await check("ガイド（期限切れ）：期限を過ぎたリンクでは払えない（410）・ページにも出る", async () => {
+    const code = encodeGuide({ ...ra, id: "GT-0101-E2EX", payBy: "2020-01-01T00:00+09:00" });
+    const sig = createHmac("sha256", "sk_test_e2e_fake").update(`guide-pay:${code}`).digest("hex").slice(0, 32);
+    const x = await post("/api/guide-checkout", { r: code, s: sig, agree: true });
+    must(x.status === 410, `status ${x.status}`);
+    const p = text((await get(`/ja/guided/pay?r=${code}&s=${sig}`)).html);
+    must(p.includes("期限が過ぎました"), "期限切れの表示が無い");
+  });
+  const rd = { ...r, id: "GT-0101-E2ED", date: futureDay(33), email: "guide-decline@example.com" };
+  await check("ガイド（お断り）：お断りでお客様へ自動でメールが届き、ドルフィンにも残る", async () => {
+    await post("/api/guide-request", { r: encodeGuide(rd) });
+    const m = mailWith(`【受諾用】ガイド依頼 ${rd.id}`)[0];
+    const u = new URL(links(m?.text).find((l) => l.includes("/guided/decide?")) ?? "http://x/");
+    const x = await post("/api/guide-decide", { r: u.searchParams.get("r"), k: u.searchParams.get("k"), a: "decline" });
+    must(x.status === 200 && x.json.done === "declined", `status ${x.status} ${JSON.stringify(x.json)}`);
+    const g = mails().filter((y) => y.to === rd.email);
+    must(g.length === 1 && (g[0].text ?? "").includes("お受けできません"), `${g.length}通`);
+    const d2 = (await (await fetch(`${fake}/__d2`)).json()) as { kind: string; ref: string }[];
+    must(d2.some((y) => y.ref === rd.id && y.kind === "declined"), "ドルフィンに無い");
   });
 
   // Change before accepting

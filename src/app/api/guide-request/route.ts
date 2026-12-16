@@ -3,7 +3,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { mailTransport } from "../../../lib/mailer";
 import { decodeGuide, encodeGuide } from "../../../lib/guide-request";
-import { acceptReply, checkGuide, guideAdjustUrl, guidePayUrl } from "../../../lib/guide-server";
+import { acceptReply, checkGuide, guideAdjustUrl, guideDecideUrl, guidePayUrl } from "../../../lib/guide-server";
 import { tourOf, priceText } from "../../guide-booking";
 import { sendD2 } from "../../../lib/d2";
 
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
   if (!check.ok) return NextResponse.json({ error: check.message }, { status: 409 });
 
   const t = tourOf(r.tour)!;
-  await sendD2({ source: "SITE_GUIDE", kind: "requested", ref: r.id, item: r.tour === "morning" ? "GUIDE_MORNING" : "GUIDE_DOWNHILL", name: r.name, lang: r.lang, start_date: r.date, people: r.riders, amount: check.price, list: check.list ?? undefined, note: [r.stay && `宿：${r.stay}`, r.note].filter(Boolean).join(" / ") || undefined });
+  await sendD2({ source: "SITE_GUIDE", kind: "requested", ref: r.id, item: r.tour === "morning" ? "GUIDE_MORNING" : "GUIDE_DOWNHILL", name: r.name, email: r.email, lang: r.lang, start_date: r.date, people: r.riders, amount: check.price, list: check.list ?? undefined, note: [r.stay && `宿：${r.stay}`, r.note].filter(Boolean).join(" / ") || undefined });
   const link = guidePayUrl((req.headers.get("host") ?? "").toLowerCase(), r.lang, encodeGuide(r));
   const user = process.env.GMAIL_USER;
   const pass = process.env.GMAIL_APP_PASSWORD;
@@ -26,6 +26,7 @@ export async function POST(req: NextRequest) {
 
   const reply = acceptReply(r, link, check.price).split("\n");
   const adjust = guideAdjustUrl((req.headers.get("host") ?? "").toLowerCase(), encodeGuide(r));
+  const decide = r.email ? guideDecideUrl((req.headers.get("host") ?? "").toLowerCase(), encodeGuide(r)) : null;
   const text = [
     `お客様からのガイド依頼メール（件名に ${r.id}）が届く前に、サイトで依頼ボタンが押されました。`,
     "この時点でプログラムが確認済み：月曜・休み・前日23時の締切／その日にほかのツアーが入っていない／E-bikeの空き台数。",
@@ -35,11 +36,20 @@ export async function POST(req: NextRequest) {
     `日付：${r.date}`,
     `人数：${r.riders}名`,
     `氏名：${r.name}`,
+    ...(r.email ? [`メール：${r.email}`] : []),
     ...(r.stay ? [`宿：${r.stay}`] : []),
     ...(r.note ? [`連絡事項：${r.note}`] : []),
     `請求額：${priceText(t, r.riders, "ja")}`,
     "",
-    "■ 受ける場合：お客様のメールに返信して、下の文をそのまま貼って送ってください。",
+    ...(decide
+      ? [
+          "■ 承認・お断り（ボタン1つ。お客様のメールへ自動で送ります。承認すると支払いリンクと期限が届きます）：",
+          decide,
+          "（このリンクは社内用。お客様に送らない）",
+          "",
+          "■ 手で返信する場合：お客様のメールに返信して、下の文をそのまま貼って送ってください。",
+        ]
+      : ["■ 受ける場合：お客様のメールに返信して、下の文をそのまま貼って送ってください。"]),
     "--------",
     ...reply,
     "--------",
