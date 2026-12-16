@@ -314,7 +314,7 @@ const FARE_MAP = new Map<string, { list: number[]; pay: number[] }>(
   FARE_TABLE.map((r) => [`${r[0]}|${r[1]}`, { list: r[2], pay: r[3] }]),
 );
 
-/** Stops booked by arrangement on WhatsApp (not instant). Empty since
+/** Stops booked by arrangement by email (not instant). Empty since
  *  2026-11-24 (社長: ルート3本の12地点はすべてその場で予約確定). */
 export const BY_ARRANGEMENT: AreaKey[] = [];
 
@@ -720,11 +720,11 @@ export function dateProblem(
   if (!iso) return ja ? "日付を選んでください。" : "Please choose a date.";
   if (iso <= today)
     return ja
-      ? "申し込みは前日23時までです。明日以降の日付を選んでください。電話・WhatsAppで予約済みの方は、お送りした決済リンクからお支払いください。"
+      ? "申し込みは前日23時までです。明日以降の日付を選んでください。電話・メールで予約済みの方は、お送りした決済リンクからお支払いください。"
       : "Requests close at 23:00 the day before. Please choose tomorrow or later. Already booked by phone or WhatsApp? Please pay with the payment link we sent you.";
   if (iso === tomorrow && afterDeadline)
     return ja
-      ? "明日の分の申し込みは締め切りました(前日23時まで)。明後日以降の日付を選んでください。電話・WhatsAppで予約済みの方は、お送りした決済リンクからお支払いください。"
+      ? "明日の分の申し込みは締め切りました(前日23時まで)。明後日以降の日付を選んでください。電話・メールで予約済みの方は、お送りした決済リンクからお支払いください。"
       : "Requests for tomorrow closed at 23:00. Please choose the day after tomorrow or later. Already booked by phone or WhatsApp? Please pay with the payment link we sent you.";
   if (!inSeason(iso))
     return ja
@@ -775,7 +775,7 @@ export const RULES: { title: T; body: T }[] = [
   {
     title: { en: "Book by 23:00 the day before", ja: "申し込みは前日23時まで" },
     body: {
-      en: "Anywhere on our route: pay in the booking box and your booking is confirmed at once, no waiting. If your inn isn't listed, choose \"another inn\" at its stop and write its name. Up to 20 bags can be booked here. We reply on WhatsApp in the morning (until 8:45), 13:30–16:00 and after 21:00 — the rest of the day we're driving.",
+      en: "Anywhere on our route: pay in the booking box and your booking is confirmed at once, no waiting. If your inn isn't listed, choose \"another inn\" at its stop and write its name. Up to 20 bags can be booked here. We reply by email in the morning (until 8:45), 13:30–16:00 and after 21:00 — the rest of the day we're driving.",
       ja: "範囲内なら、予約ボックスで支払った時点で確定します(承認待ちなし)。一覧にない宿は、その地点の「その他の宿」を選んで宿の名前を書いてください。20個まで予約できます。WhatsAppに返信できるのは、朝(〜8:45)、13:30〜16:00、21:00以降です。それ以外の時間は運転中です。",
     },
   },
@@ -789,8 +789,8 @@ export const RULES: { title: T; body: T }[] = [
   {
     title: { en: "Send a photo of each bag", ja: "荷物の写真を送ってください" },
     body: {
-      en: "Send us one photo per bag on WhatsApp. We attach a tag to each bag when we collect it.",
-      ja: "荷物1個につき1枚、写真をWhatsAppで送ってください。タグは回収のときにこちらで付けます。",
+      en: "Send us one photo per bag by email. We attach a tag to each bag when we collect it.",
+      ja: "荷物1個につき1枚、写真をメールで送ってください。タグは回収のときにこちらで付けます。",
     },
   },
   {
@@ -807,8 +807,8 @@ export const RULES: { title: T; body: T }[] = [
   {
     title: { en: "Bad weather", ja: "悪天候のとき" },
     body: {
-      en: "If a snow or heavy-rain warning is in force at 21:00 the day before, we cancel that day's runs and tell you on WhatsApp.",
-      ja: "前日21時の時点で雪か大雨の警報が出ていれば運休し、WhatsAppでお知らせします。",
+      en: "If a snow or heavy-rain warning is in force at 21:00 the day before, we cancel that day's runs and tell you by email.",
+      ja: "前日21時の時点で雪か大雨の警報が出ていれば運休し、メールでお知らせします。",
     },
   },
   {

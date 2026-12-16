@@ -11,7 +11,7 @@ export default function JaStayPage() {
       <SiteNav lang="ja" />
 
       <FloatBook href={WHATSAPP_URL_JA}>
-        <MessageCircle size={18} /> WhatsAppで予約
+        <MessageCircle size={18} /> メールで予約
       </FloatBook>
 
       {/* PAGE HEAD */}
@@ -110,7 +110,7 @@ export default function JaStayPage() {
           2軒目の古民家を、一日一組の一棟貸しとして改修中です。設計思想は「スローステイ特化の宿」。歩いたり、走ったり、何もせずのんびり雲を眺めたりしたい方のための宿にします。
         </p>
         <p style={{ fontWeight: 300, color: "#3a352d", maxWidth: "56ch" }}>
-          詳細とオープン日はこのページで最初に告知します。WhatsAppで一報いただければ、続報をお送りします。
+          詳細とオープン日はこのページで最初に告知します。メールで一報いただければ、続報をお送りします。
         </p>
       </section>
 

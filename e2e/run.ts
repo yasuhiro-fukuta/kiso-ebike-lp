@@ -457,6 +457,20 @@ async function site() {
     must(!h.includes("パッケージをWhatsAppで予約"), "WhatsApp予約ボタンが残っている");
     must(h.includes("E-bikeを予約する") && h.includes("荷物運びを依頼する"), "新しいボタンが無い");
   });
+  await check("F04 サイト：WhatsAppでメッセージを送るリンク（wa.me）が主なページに1つも無い", async () => {
+    const pages = ["/", "/ja", "/rental", "/ja/rental", "/guided", "/ja/guided", "/stay", "/ja/stay", "/ride", "/ja/ride", "/explore", "/ja/explore", "/kakizore", "/shodo", "/snowboard-route", "/kakizore-train", "/lb", "/lb/ja", "/shuttle-ebike", "/ja/shuttle-ebike"];
+    const bad: string[] = [];
+    for (const p of pages) {
+      const r = await get(p);
+      if (r.status >= 400) continue;
+      if (r.html.includes("wa.me/819038392354")) bad.push(p);
+    }
+    must(bad.length === 0, `wa.me が残っている：${bad.join(", ")}`);
+  });
+  await check("F04 お問い合わせページ：中身入りのメール文が出て、WhatsAppは通話専用と書いてある", async () => {
+    const h = text((await get(`/ja/contact?t=${encodeURIComponent("熊スプレーを予約したいです")}`)).html);
+    must(h.includes("熊スプレーを予約したいです") && h.includes("WhatsAppはお電話専用"), "中身が違う");
+  });
 }
 
 async function ebike() {

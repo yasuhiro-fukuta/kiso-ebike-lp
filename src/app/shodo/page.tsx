@@ -11,7 +11,7 @@ export default function ShodoPage() {
       <SiteNav />
 
       <FloatBook href="/book?s=shodo">
-        <MessageCircle size={18} /> Ask on WhatsApp
+        <MessageCircle size={18} /> Ask by email
       </FloatBook>
 
       {/* HERO — paper & ink */}
@@ -104,13 +104,13 @@ export default function ShodoPage() {
             <p>
               <small>Sessions rest every Monday.</small>
             </p>
-            <div className="how-to-book-label">How to book · via WhatsApp</div>
+            <div className="how-to-book-label">How to book · by email</div>
             <div className="shodo-cta-row">
               <a
                 href="/book?s=shodo"
                 className="special-cta shodo-cta"
               >
-                <MessageCircle size={18} /> Ask &amp; book on WhatsApp
+                <MessageCircle size={18} /> Ask &amp; book by email
               </a>
               <a href={SUPPORT_MAILTO} className="shodo-cta-alt">
                 <Mail size={16} /> or email us

@@ -174,14 +174,14 @@ export default function JaPlanPage() {
         <div className="pay-notify">
           <p>
             <strong>
-              準備ができたら、部屋以外はぜんぶWhatsApp1通でOK。日程・E-bikeの日・荷物・ギア・ツアー——ひとつのスレッドでまとめて確定します。
+              準備ができたら、部屋以外はぜんぶメール1通でOK。日程・E-bikeの日・荷物・ギア・ツアー——ひとつのスレッドでまとめて確定します。
             </strong>
           </p>
           <a
             href="/ja/book?s=plan"
             className="stay-cta"
           >
-            <MessageCircle size={16} /> WhatsAppでプランをまるごと送る
+            <MessageCircle size={16} /> メールでプランをまるごと送る
           </a>
         </div>
         <p className="pay-note">

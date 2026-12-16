@@ -59,7 +59,7 @@ export default function JaSecondDayPage() {
       <SiteNav lang="ja" />
 
       <FloatBook href={WHATSAPP_URL_JA}>
-        <MessageCircle size={18} /> WhatsAppで予約
+        <MessageCircle size={18} /> メールで予約
       </FloatBook>
 
       {/* PAGE HEAD */}

@@ -131,7 +131,7 @@ export function JaHowSteps() {
                 <span className="koma-num">2</span>
                 <Camera size={26} />
                 <h3>荷物の写真を送る</h3>
-                <p>荷物1個につき1枚、WhatsAppで写真を送ってください。タグは回収のときにこちらで付けます。</p>
+                <p>荷物1個につき1枚、メールで写真を送ってください。タグは回収のときにこちらで付けます。</p>
               </div>
               <div className="koma">
                 <div className="lb-ph">写真(仮置き)<br/>駅に預ける</div>
@@ -166,7 +166,7 @@ export function JaConditions() {
           <ul className="lb-places lb-cond">
             <li>申し込みは前日23時まで。</li>
             <li>荷物は1日20個まで。</li>
-            <li>荷物1個につき写真1枚をWhatsAppで送る。</li>
+            <li>荷物1個につき写真1枚をメールで送る。</li>
             <li>運ばない物：現金、パスポート、貴重品、壊れ物、医薬品、生もの。</li>
             <li>キャンセル：{CANCEL_POLICY.ja}</li>
             <li>補償：{COMPENSATION_TEXT.ja}</li>

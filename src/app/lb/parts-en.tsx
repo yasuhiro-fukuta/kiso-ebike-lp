@@ -133,7 +133,7 @@ export function EnHowSteps() {
                 <span className="koma-num">2</span>
                 <Camera size={26} />
                 <h3>Send a photo of each bag</h3>
-                <p>One photo per bag on WhatsApp. We put the tags on when we collect.</p>
+                <p>One photo per bag by email. We put the tags on when we collect.</p>
               </div>
               <div className="koma">
                 <div className="lb-ph">Photo (placeholder)<br/>Drop at a stop</div>
@@ -168,7 +168,7 @@ export function EnConditions() {
           <ul className="lb-places lb-cond">
             <li>Book by 23:00 the day before.</li>
             <li>Up to 20 bags a day.</li>
-            <li>One photo of each bag on WhatsApp.</li>
+            <li>One photo of each bag by email.</li>
             <li>We don&apos;t carry cash, passports, valuables, fragile items, medicine or fresh food.</li>
             <li>Cancellation: {CANCEL_POLICY.en}</li>
             <li>Compensation: {COMPENSATION_TEXT.en}</li>

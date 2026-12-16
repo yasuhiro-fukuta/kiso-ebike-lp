@@ -47,7 +47,7 @@ export default function KakizorePage() {
       <SiteNav />
 
       <FloatBook href="/book?s=kakizore">
-        <MessageCircle size={18} /> Reserve on WhatsApp
+        <MessageCircle size={18} /> Reserve by email
       </FloatBook>
 
       {/* PAGE HEAD */}
@@ -130,7 +130,7 @@ export default function KakizorePage() {
           <p>
             <strong>
               Reservation only — e-bikes are ¥4,000 a day, and we confirm
-              your pick-up point and time on WhatsApp in English.
+              your pick-up point and time by email in English.
             </strong>
           </p>
           <a

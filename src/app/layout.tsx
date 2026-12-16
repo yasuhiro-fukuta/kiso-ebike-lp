@@ -147,7 +147,7 @@ const jsonLd = {
       "@id": `${SITE_URL}/#downhill`,
       name: "Kiso River Downhill — 7 Nakasendo post towns in one day by e-bike (full-day guided course)",
       description:
-        "A full-day, guide-only e-bike ride through seven Nakasendo post towns in one day: 48.9 km from Yabuhara-juku to Nagiso Station, mostly downhill (about 520 m of descent, from Yabuhara Station at 930 m down to Nagiso Station at 409 m; on the short climbs the e-bike's motor does the work). The route follows the historic Kiso road past seven of its eleven post towns, meeting at Coffee Bar Yabuhara at 9:30, with an unagi lunch in Agematsu, a detour into the Atera Gorge, and a finish at Izumiya Cafe in Nagiso around 16:00. Led by a team of local cyclists — a riding guide with every group, plus a support driver doubling as English operator who moves your luggage from the start to your inn (included). A ~25 km half course from Kiso-Fukushima is also available, and the 100 km Kiso-ichi loop is coming soon. Tours rest every Monday. Book via WhatsApp; pay when you book, card or PayPay.",
+        "A full-day, guide-only e-bike ride through seven Nakasendo post towns in one day: 48.9 km from Yabuhara-juku to Nagiso Station, mostly downhill (about 520 m of descent, from Yabuhara Station at 930 m down to Nagiso Station at 409 m; on the short climbs the e-bike's motor does the work). The route follows the historic Kiso road past seven of its eleven post towns, meeting at Coffee Bar Yabuhara at 9:30, with an unagi lunch in Agematsu, a detour into the Atera Gorge, and a finish at Izumiya Cafe in Nagiso around 16:00. Led by a team of local cyclists — a riding guide with every group, plus a support driver doubling as English operator who moves your luggage from the start to your inn (included). A ~25 km half course from Kiso-Fukushima is also available, and the 100 km Kiso-ichi loop is coming soon. Tours rest every Monday. Book online or by email; pay when you book, card or PayPay.",
       image: `${SITE_URL}/assets/kisogawa.jpg`,
       brand: { "@id": `${SITE_URL}/#business` },
       category: "Guided cycling tour",
@@ -239,7 +239,7 @@ const jsonLd = {
       "@id": `${SITE_URL}/#morning`,
       name: "Early Morning Cycling Tour (guided, 2 hours)",
       description:
-        "A guided two-hour e-bike loop from 7:00 to 9:00 a.m. through Nagiso's post-town lanes and riverside roads, before the day-trippers arrive. Guide ¥4,000 per group plus ¥2,000 per rider with e-bike included. Rests every Monday. Pay when you book, card or PayPay. Books via WhatsApp.",
+        "A guided two-hour e-bike loop from 7:00 to 9:00 a.m. through Nagiso's post-town lanes and riverside roads, before the day-trippers arrive. Guide ¥4,000 per group plus ¥2,000 per rider with e-bike included. Rests every Monday. Pay when you book, card or PayPay. Book online or by email.",
       image: `${SITE_URL}${HERO_IMG}`,
       brand: { "@id": `${SITE_URL}/#business` },
       category: "Guided cycling tour",

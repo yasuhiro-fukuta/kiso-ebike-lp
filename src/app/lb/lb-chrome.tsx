@@ -156,8 +156,8 @@ export function LbFooter({ lang = "en" }: { lang?: Lang }) {
         <div className="lbx-foot-info">
           <h4>{ja ? "お問い合わせ" : "Contact"}</h4>
           <div className="lbx-foot-row">
-            <a href={ja ? WHATSAPP_URL_JA : WHATSAPP_URL} target="_blank" rel="noreferrer">
-              <MessageCircle size={14} /> WhatsApp
+            <a href={`https://nakasendo-ebike.com${ja ? WHATSAPP_URL_JA : WHATSAPP_URL}`} target="_blank" rel="noreferrer">
+              <MessageCircle size={14} /> {ja ? "メール" : "Email"}
             </a>
             <a href={LINE_URL} target="_blank" rel="noreferrer">
               <LineIcon size={14} /> LINE

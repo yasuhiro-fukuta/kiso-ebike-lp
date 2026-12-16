@@ -59,7 +59,7 @@ export default function SecondDayPage() {
       <SiteNav />
 
       <FloatBook href={WHATSAPP_URL}>
-        <MessageCircle size={18} /> Book on WhatsApp
+        <MessageCircle size={18} /> Book online
       </FloatBook>
 
       {/* PAGE HEAD */}

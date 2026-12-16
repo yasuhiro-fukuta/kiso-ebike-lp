@@ -18,7 +18,7 @@ export default function ShuttleEbikePage() {
       <SiteNav />
 
       <FloatBook href="/book?s=pack">
-        <MessageCircle size={18} /> Book on WhatsApp
+        <MessageCircle size={18} /> Book online
       </FloatBook>
 
       {/* PAGE HEAD */}
@@ -120,7 +120,7 @@ export default function ShuttleEbikePage() {
             <p>
               E-bike, bear bell, bear spray, one more gear item of your
               choice, and the luggage shuttle (up to 2 bags per person). The
-              full shuttle e-bike day, one line on WhatsApp.
+              full shuttle e-bike day, one line by email.
             </p>
           </div>
           <div className="pitem">
@@ -148,7 +148,7 @@ export default function ShuttleEbikePage() {
 
       {/* HOW TO BOOK */}
       <section className="booking" id="book">
-        <span className="eyebrow">How to book · via WhatsApp</span>
+        <span className="eyebrow">How to book · by email</span>
         <h2>
           Say the word, <em>and the day is set.</em>
         </h2>
@@ -197,7 +197,7 @@ export default function ShuttleEbikePage() {
           <summary>Can we mix it with a stay?</summary>
           <p>
             Sometimes, yes — starting or finishing at your inn is possible
-            depending on where it is. Ask us on WhatsApp.
+            depending on where it is. Ask us by email.
           </p>
         </details>
       </section>

@@ -98,7 +98,7 @@ export function quoteLb(input: LbInput, lang: Lang, now: Now = jstNow(), closed:
   if (problem) return { kind: "error", message: problem };
   const nextDay = isNextDay(f.pos, t.pos);
   if (nextDay) {
-    // The delivery day must be a running day too; if not, we sort it out on WhatsApp.
+    // The delivery day must be a running day too; if not, we sort it out by email.
     const d2 = nextIso(input.date);
     if (dateProblem(d2, [t.place], lang, closed, now.today, now.tomorrow, false)) return { kind: "approval" };
   }
