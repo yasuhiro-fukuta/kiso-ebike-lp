@@ -94,11 +94,13 @@ export async function freeBikes(key: string, date: string): Promise<Used> {
   return { large: Math.max(0, large), small: Math.max(0, small) };
 }
 
-/** Days in [from, to] with no bike left at all (for the calendar: grey, can't be picked).
- *  One Stripe search for all paid rentals and guide tours instead of one per day. */
-export async function fullDays(key: string, from: string, to: string): Promise<string[]> {
-  const used: Record<string, number> = {};
-  const add = (d: string | undefined, n: number) => { if (d && d >= from && d <= to) used[d] = (used[d] ?? 0) + n; };
+/** Bikes still free per day in [from, to] (paid rentals, paid guide tours, manual holds; open checkouts are not counted).
+ *  Only days with something booked are returned. One Stripe search per service, not one per day.
+ *  Used by the calendar (full days) and by the new Dolphin's hourly stock comparison. */
+export async function freeByDay(key: string, from: string, to: string): Promise<Record<string, Used>> {
+  const rent: Record<string, Used> = {};
+  const guide: Record<string, number> = {};
+  const inRange = (d: string | undefined): d is string => !!d && d >= from && d <= to;
   for (const svc of ["ebike_rental", "guide_tour"]) {
     let page: string | undefined;
     for (let i = 0; i < 10; i++) {
@@ -110,14 +112,41 @@ export async function fullDays(key: string, from: string, to: string): Promise<s
         const ch = pi.latest_charge;
         if (ch && typeof ch === "object" && ch.refunded) continue;
         if (pi.metadata?.cancelled === "1") continue;
-        const n = svc === "guide_tour" ? Number(pi.metadata?.bikes ?? 0) || 0 : (Number(pi.metadata?.large ?? 0) || 0) + (Number(pi.metadata?.small ?? 0) || 0);
-        add(pi.metadata?.date, n);
+        const d = pi.metadata?.date;
+        if (!inRange(d)) continue;
+        if (svc === "guide_tour") guide[d] = (guide[d] ?? 0) + (Number(pi.metadata?.bikes ?? 0) || 0);
+        else {
+          const u = (rent[d] ??= { large: 0, small: 0 });
+          u.large += Number(pi.metadata?.large ?? 0) || 0;
+          u.small += Number(pi.metadata?.small ?? 0) || 0;
+        }
       }
       if (!r.has_more) break;
       page = r.next_page;
     }
   }
-  for (const h of EBIKE_HOLDS) add(h.date, h.large + h.small);
-  const total = FLEET.large + FLEET.small;
-  return Object.keys(used).filter((d) => used[d] >= total).sort();
+  for (const h of EBIKE_HOLDS) {
+    if (!inRange(h.date)) continue;
+    const u = (rent[h.date] ??= { large: 0, small: 0 });
+    u.large += h.large;
+    u.small += h.small;
+  }
+  const out: Record<string, Used> = {};
+  for (const d of new Set([...Object.keys(rent), ...Object.keys(guide)])) {
+    const u = rent[d] ?? { large: 0, small: 0 };
+    let large = FLEET.large - u.large;
+    let small = FLEET.small - u.small;
+    const g = guide[d] ?? 0;
+    const fromLarge = Math.min(Math.max(0, large), g); // same rule as freeBikes: guides take big bikes first
+    large -= fromLarge;
+    small -= g - fromLarge;
+    out[d] = { large, small };
+  }
+  return out;
+}
+
+/** Days in [from, to] with no bike left at all (for the calendar: grey, can't be picked). */
+export async function fullDays(key: string, from: string, to: string): Promise<string[]> {
+  const f = await freeByDay(key, from, to);
+  return Object.keys(f).filter((d) => f[d].large <= 0 && f[d].small <= 0).sort();
 }

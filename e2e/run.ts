@@ -113,6 +113,15 @@ async function sweep() {
     const e = await d2();
     must(e.some((y) => y.source === "SITE_EBIKE" && y.kind === "paid" && y.email === email), "新ドルフィンに支払いが届いていない");
   });
+  await check("在庫の照合：新ドルフィンが毎時読むサイトの空き台数（合言葉が要る・払った日は台数が減っている）", async () => {
+    const bad = await post("/api/stock-compare", { token: "wrong" });
+    must(bad.status === 403, `合言葉なしで通った ${bad.status}`);
+    const r = await post("/api/stock-compare", { token: "d2-e2e-token" });
+    const free = (r.json as { free?: Record<string, { large: number; small: number }> }).free ?? {};
+    must(r.status === 200, `status ${r.status}`);
+    const d = futureDay(35);
+    must(free[d] && free[d].large < 4, `${d} の空きが減っていない ${JSON.stringify(free[d])}`);
+  });
 }
 
 /** 表24：新ドルフィンの休業日（M15）にした日は、E-bike・ガイド・荷物運びのどれでも選べない。 */
