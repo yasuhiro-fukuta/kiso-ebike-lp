@@ -169,14 +169,13 @@ async function guide() {
     await get(booked);
     must(mailWith(`【予約確定】ガイドツアー`).filter((x) => x.to === email).length === 1, "2通目が出た");
   });
-  await check("ガイド：確定メールのキャンセルリンクで、受付番号・日付・名前が入った依頼ページが開く", async () => {
+  await check("ガイド：確定メールのキャンセルリンク（署名つき）で、受付番号・返金額つきの取消ページが開く", async () => {
     const m = mailWith(`【予約確定】ガイドツアー`).find((x) => x.to === email)!;
-    const c = links(m.text).find((l) => l.includes("/guided/cancel?"));
-    must(c, "キャンセルリンクが無い");
-    const h = (await get(local(c))).html;
-    must(text(h).includes(r.id), "受付番号が無い");
-    must(h.includes(`value="${date}"`), "日付が入っていない");
-    must(h.includes(`value="${r.name}"`), "名前が入っていない");
+    const c = links(m.text).find((l) => l.includes("/guided/cancel?") && l.includes("b=pi_") && l.includes("&t="));
+    must(c, "署名つきキャンセルリンクが無い");
+    guidePaidCancel = c!;
+    const p = text((await get(local(c!))).html);
+    must(p.includes(r.id) && p.includes("¥28,000") && p.includes("キャンセルする"), "取消ページの中身が違う");
   });
   await check("ガイド：同じ依頼はもう払えない（409）", async () => {
     const u = new URL(payUrl);
@@ -355,13 +354,14 @@ async function lb() {
   await check("荷物運び：確定画面に「WhatsAppで写真」が無い", async () => {
     must(!text((await get(booked)).html).includes("WhatsAppで写真"), "残っている");
   });
-  await check("荷物運び：確定メールのキャンセルリンクで内容が入った依頼ページが開く", async () => {
+  await check("荷物運び：確定メールのキャンセルリンク（署名つき）で、受付番号・返金額つきの取消ページが開く", async () => {
     const m = mails().find((x) => x.to === email);
     must(m, "確定メールが無い");
-    const c = links(m.text).find((l) => l.includes("/cancel?"));
-    must(c, "キャンセルリンクが無い");
-    const h = (await get(local(c))).html;
-    must(text(h).includes(r.id) && h.includes(`value="${d1}"`), "受付番号か日付が入っていない");
+    const c = links(m!.text).find((l) => l.includes("/cancel?") && l.includes("b=pi_") && l.includes("&t="));
+    must(c, "署名つきキャンセルリンクが無い");
+    lbPaidCancel = c!;
+    const p = text((await get(local(c!))).html);
+    must(p.includes(r.id) && p.includes(d1) && p.includes("キャンセルする"), "取消ページの中身が違う");
   });
   await check("荷物運び：同じ依頼はもう払えない（409）", async () => {
     const u = new URL(payUrl);
@@ -514,6 +514,30 @@ async function ebike() {
 type Ev = { source: string; kind: string; ref: string; item: string; legs?: unknown[]; payment?: { id: string; refunded?: number }; amount?: number; email?: string };
 const d2 = async (): Promise<Ev[]> => (await (await fetch(`${fake}/__d2`)).json()) as Ev[];
 
+let guidePaidCancel = "";
+let lbPaidCancel = "";
+
+/** Last: the guest cancels the paid guide / luggage-bus bookings from the email link → refund by rule, mail, d2. */
+async function paidCancels() {
+  for (const [k, link, src, ref] of [["guide", guidePaidCancel, "SITE_GUIDE", "GT-0101-E2EA"], ["lb", lbPaidCancel, "SITE_LB", "LB-0101-E2EA"]] as const) {
+    await check(`${k === "lb" ? "荷物運び" : "ガイド"}：確定メールのリンクで取消すると、規定どおり返金・キャンセルメール・新ドルフィンへ取消が届く`, async () => {
+      must(link, "前の確認でリンクが取れていない");
+      const u = new URL(link);
+      const bad = await post("/api/paid-cancel", { k, b: u.searchParams.get("b"), t: "0".repeat(32) });
+      must(bad.status === 404, `偽の署名が通った ${bad.status}`);
+      const x = await post("/api/paid-cancel", { k, b: u.searchParams.get("b"), t: u.searchParams.get("t") });
+      must(x.status === 200 && (x.json as { refunded?: number }).refunded! > 0, `status ${x.status} ${JSON.stringify(x.json)}`);
+      must(mails().some((y) => (y.subject ?? "").includes("キャンセル完了") && (y.subject ?? "").includes(ref)), "キャンセルメールが無い");
+      const e = await d2();
+      must(e.some((y) => y.source === src && y.kind === "refunded" && y.ref === ref && (y.payment?.refunded ?? 0) > 0), "新ドルフィンに返金が届いていない");
+      const again = await post("/api/paid-cancel", { k, b: u.searchParams.get("b"), t: u.searchParams.get("t") });
+      must(again.status === 200, "2回目でエラー");
+      const p = text((await get(local(link))).html);
+      must(p.includes("キャンセル済み"), "取消後のページが「キャンセル済み」になっていない");
+    });
+  }
+}
+
 async function d2checks() {
   await check("新ドルフィン：ガイドの依頼・支払い・変えて受けたが届く", async () => {
     const e = await d2();
@@ -567,6 +591,7 @@ async function main() {
   if (!only || only === "ebike") await ebike();
   if (!only || only === "site") await site();
   if (!only) await d2checks();
+  if (!only) await paidCancels();
 
   const bad = results.filter((x) => !x.ok);
   console.log(`\n${results.length - bad.length}/${results.length} passed`);

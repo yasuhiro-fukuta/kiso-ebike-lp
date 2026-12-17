@@ -4,6 +4,7 @@ import { mailTransport } from "./mailer";
 import { stripe } from "./ebike-stock";
 import { tourOf, GUIDE_CANCEL_POLICY } from "../app/guide-booking";
 import { yen, type Lang } from "../app/ebike-booking";
+import { paidCancelUrl } from "./paid-cancel";
 
 export type PaidGuide = {
   paymentIntent: string;
@@ -43,7 +44,7 @@ export async function loadPaidGuide(sessionId: string | undefined, host: string)
     email: s.customer_details?.email || "",
     total: Number(s.amount_total) || 0,
     alreadyMailed: pi?.metadata?.confirm_mail === "1",
-    cancelLink: guideCancelLink(origin, g),
+    cancelLink: pi?.id ? paidCancelUrl("guide", origin, pi.id, lang) : guideCancelLink(origin, g),
   };
 }
 
@@ -68,7 +69,7 @@ export function guideConfirmText(g: PaidGuide) {
 
 ■ キャンセル
 ${GUIDE_CANCEL_POLICY.ja}
-キャンセルの依頼はこちら（内容は入った状態で開きます）：${g.cancelLink}
+キャンセルはこちら（規定どおりの返金がその場で行われます）：${g.cancelLink}
 日付・人数などの変更はこのメールにご返信ください。
 
 テキストのご返信は原則6時間以内です。当日のお急ぎはお電話ください（+81 90-3839-2354、WhatsApp通話可）。
@@ -94,7 +95,7 @@ On the morning of the tour we email you where and when to meet.
 
 CANCELLATION
 ${GUIDE_CANCEL_POLICY.en}
-To ask for a cancellation (the form opens filled in): ${g.cancelLink}
+To cancel (refunded by the policy above, right away): ${g.cancelLink}
 To change the date or the number of riders, just reply to this email.
 
 We usually reply to messages within 6 hours. Urgent on the day? Call us: +81 90-3839-2354 (WhatsApp calls OK).
@@ -111,7 +112,7 @@ export async function sendGuideConfirmOnce(g: PaidGuide): Promise<"sent" | "alre
   const key = process.env.STRIPE_SECRET_KEY;
   if (!user || !pass || !key || !g.email) return "off";
   try {
-    await stripe(`/payment_intents/${g.paymentIntent}`, key, { method: "POST", body: new URLSearchParams({ "metadata[confirm_mail]": "1" }) });
+    await stripe(`/payment_intents/${g.paymentIntent}`, key, { method: "POST", body: new URLSearchParams({ "metadata[confirm_mail]": "1", "metadata[email]": g.email }) });
     const t = guideConfirmText(g);
     await mailTransport(user, pass).sendMail({
       from: `"Beyond Nakasendo" <${user}>`,

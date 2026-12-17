@@ -110,6 +110,7 @@ async function stripeUsedOnce(stripe: Stripe, used: Record<string, number>, expa
       const ch = typeof pi.latest_charge === "object" && pi.latest_charge ? pi.latest_charge : null;
       if (ch && (ch.refunded || (ch.amount_refunded ?? 0) >= (pi.amount_received ?? pi.amount ?? Infinity))) continue;
       const m = pi.metadata ?? {};
+      if (m.cancelled === "1") continue; // キャンセルページで取り消した（返金なしでも枠は空ける）
       if (m.legs) {
         // 2026-12-13: 何日分も1回で払う予約。「日付|個数|翌日届け」を ; でつないだもの。
         for (const part of m.legs.split(";")) {

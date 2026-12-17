@@ -5,6 +5,7 @@ import { mailTransport } from "./mailer";
 import { lbSite } from "./lb-accept";
 import { CANCEL_POLICY, DROP_BY, ARRIVE_BY } from "../app/luggage-bus";
 import { yenText } from "./lb-request";
+import { paidCancelUrl } from "./paid-cancel";
 
 type Lang = "en" | "ja";
 export type PaidLb = {
@@ -48,7 +49,8 @@ export async function loadPaidLb(sessionId: string | undefined, host: string): P
     legs,
     total: Number(s.amount_total) || 0,
     alreadyMailed: pi?.metadata?.confirm_mail === "1",
-    cancelLink: `${lbSite(host)}${lang === "ja" ? "/ja" : ""}/cancel?${q}`,
+    // 支払い済みの予約は、署名つきリンクでその場で取消・規定どおり返金（12/17）。支払いIDが取れないときだけ旧の依頼フォーム。
+    cancelLink: pi?.id ? paidCancelUrl("lb", lbSite(host), pi.id, lang) : `${lbSite(host)}${lang === "ja" ? "/ja" : ""}/cancel?${q}`,
     meta: m,
   };
 }
@@ -83,7 +85,7 @@ ${rows.join("\n")}
 
 ■ キャンセル
 ${CANCEL_POLICY.ja}
-キャンセルの依頼はこちら（内容は入った状態で開きます）：${b.cancelLink}
+キャンセルはこちら（規定どおりの返金がその場で行われます）：${b.cancelLink}
 日付などの変更はこのメールにご返信ください。
 
 テキストのご返信は原則6時間以内です。当日のお急ぎはお電話ください（+81 90-3839-2354、WhatsApp通話可）。
@@ -111,7 +113,7 @@ We let your inns know ahead of time.
 
 CANCELLATION
 ${CANCEL_POLICY.en}
-To ask for a cancellation (the form opens filled in): ${b.cancelLink}
+To cancel (refunded by the policy above, right away): ${b.cancelLink}
 To change the date or details, just reply to this email.
 
 We usually reply to messages within 6 hours. Urgent on the day? Call us: +81 90-3839-2354 (WhatsApp calls OK).
@@ -127,7 +129,7 @@ export async function sendLbConfirmOnce(b: PaidLb): Promise<"sent" | "already" |
   const key = process.env.STRIPE_SECRET_KEY;
   if (!user || !pass || !key || !b.email) return "off";
   try {
-    await stripe(`/payment_intents/${b.paymentIntent}`, key, { method: "POST", body: new URLSearchParams({ "metadata[confirm_mail]": "1" }) });
+    await stripe(`/payment_intents/${b.paymentIntent}`, key, { method: "POST", body: new URLSearchParams({ "metadata[confirm_mail]": "1", "metadata[email]": b.email }) });
     const t = lbConfirmText(b);
     await mailTransport(user, pass).sendMail({ from: `"Luggage Bus Nakasendo" <${user}>`, to: b.email, bcc: user, replyTo: user, subject: t.subject, text: t.body });
     return "sent";
