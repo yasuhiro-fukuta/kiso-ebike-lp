@@ -94,6 +94,27 @@ function futureDay(days: number, notMonday = true) {
 }
 const D2_OFF = futureDay(52);
 
+/** 確認メールの取りこぼし：払ったあと確定画面を開かなかったお客様にも、毎時の見回りで確定メールが1通届き、新ドルフィンにも支払いが届く。 */
+async function sweep() {
+  const email = "ebike-nopage@example.com";
+  await check("見回り：払って確定画面を開かなかった E-bike のお客様にも確定メールが1通届く（2回回しても増えない）", async () => {
+    const date = futureDay(35);
+    const x = await post("/api/ebike-checkout", { lang: "en", date, large: 1, small: 0, start: "nagiso", finish: "tsumago", name: "No Page", email, agree: true });
+    must(x.status === 200, `checkout ${x.status} ${JSON.stringify(x.json)}`);
+    await pay(x.json.url as string, email); // 確定画面は開かない
+    must(!mails().some((m) => m.to === email), "見回りの前にメールが出ている");
+    const bad = await post("/api/confirm-sweep", { token: "wrong" });
+    must(bad.status === 403, `合言葉なしで通った ${bad.status}`);
+    const r = await post("/api/confirm-sweep", { token: "d2-e2e-token" });
+    must(r.status === 200 && (r.json as { sent?: number }).sent! >= 1, `見回り ${r.status} ${JSON.stringify(r.json)}`);
+    await post("/api/confirm-sweep", { token: "d2-e2e-token" });
+    const m = mails().filter((y) => y.to === email && (y.subject ?? "").toLowerCase().includes("confirmed"));
+    must(m.length === 1, `${m.length}通`);
+    const e = await d2();
+    must(e.some((y) => y.source === "SITE_EBIKE" && y.kind === "paid" && y.email === email), "新ドルフィンに支払いが届いていない");
+  });
+}
+
 /** 表24：新ドルフィンの休業日（M15）にした日は、E-bike・ガイド・荷物運びのどれでも選べない。 */
 async function d2Closed() {
   await check("表24 休業日：新ドルフィンで休みにした日は E-bike が「お休み」、予約もできない", async () => {
@@ -613,6 +634,7 @@ async function main() {
   if (!only) await d2checks();
   if (!only) await paidCancels();
   if (!only) await d2Closed();
+  if (!only) await sweep();
 
   const bad = results.filter((x) => !x.ok);
   console.log(`\n${results.length - bad.length}/${results.length} passed`);

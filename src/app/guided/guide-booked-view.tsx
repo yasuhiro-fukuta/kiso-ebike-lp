@@ -2,15 +2,12 @@ import { headers } from "next/headers";
 import { SiteNav, SiteFooter } from "../chrome";
 import { tourOf } from "../guide-booking";
 import { yen, type Lang } from "../ebike-booking";
-import { loadPaidGuide, sendGuideConfirmOnce } from "../../lib/guide-confirm";
-import { sendD2 } from "../../lib/d2";
+import { afterPaidGuide } from "../../lib/after-paid";
 
 /** After Stripe: show the confirmed booking and send the confirmation email the first time. */
 export async function GuideBookedView({ lang, sessionId }: { lang: Lang; sessionId?: string }) {
   const host = ((await headers()).get("host") ?? "").toLowerCase();
-  const g = await loadPaidGuide(sessionId, host).catch(() => null);
-  const mail = g ? await sendGuideConfirmOnce(g) : "off";
-  if (g) await sendD2({ source: "SITE_GUIDE", kind: "paid", ref: g.reqId, item: g.tour === "morning" ? "GUIDE_MORNING" : "GUIDE_DOWNHILL", name: g.name, email: g.email, lang: g.lang, start_date: g.date, people: g.riders, amount: g.total, payment: { id: g.paymentIntent, amount: g.total } });
+  const { g, mail } = await afterPaidGuide(sessionId, host);
   const l: Lang = g?.lang ?? lang;
   const ja = l === "ja";
   const t = g ? tourOf(g.tour) : null;
