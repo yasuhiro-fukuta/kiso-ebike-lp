@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DayPicker, useDays } from "../day-picker";
 import { Mail, Copy } from "lucide-react";
 import { SiteNav, SiteFooter } from "../chrome";
 import { TOURS, tourOf, GUIDE_CANCEL_POLICY, type TourId } from "../guide-booking";
@@ -14,6 +15,7 @@ export default function GuideBookForm({ lang }: { lang: Lang }) {
   const t = (en: string, jaText: string) => (ja ? jaText : en);
   const [tourId, setTourId] = useState<TourId>("downhill");
   const [date, setDate] = useState("");
+  const days = useDays("guide", lang);
   const [riders, setRiders] = useState(4);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -126,10 +128,14 @@ export default function GuideBookForm({ lang }: { lang: Lang }) {
             </div>
           </div>
           <div className="bk-row">
-            <label className={`bk-field${bad(!date || !!dateMsg)}`}>
+            <div className={`bk-field${bad(!date || !!dateMsg)}`}>
               <span>{t("Date", "日付")}</span>
+              {days ? (
+              <DayPicker lang={lang} value={date} min={days.from} max={days.to} closed={[...days.closed, ...closedDays]} full={taken ?? []} onChange={setDate} />
+            ) : (
               <input type="date" value={date} min={jstNow().tomorrow} onChange={(e) => setDate(e.target.value)} />
-            </label>
+            )}
+            </div>
             <label className="bk-field">
               <span>{t("Riders", "人数")}</span>
               <select value={riders} onChange={(e) => setRiders(Number(e.target.value))}>

@@ -123,6 +123,12 @@ async function d2Closed() {
     const x = await post("/api/ebike-checkout", { date: D2_OFF, large: 1, small: 0, start: "nagiso", finish: "tsumago", name: "x", email: "x@example.com", agree: true, lang: "ja" });
     must(x.status === 400 && String((x.json as { error?: string }).error).includes("お休み"), `status ${x.status} ${JSON.stringify(x.json)}`);
   });
+  await check("表24 カレンダー：E-bike の日付欄で休業日・月曜・当日がグレー（選べない）", async () => {
+    const d = (await fetch(`${app}/api/ebike-days?lang=ja`).then((y) => y.json())) as { from: string; closed: string[]; full: string[] };
+    must(d.closed.includes(D2_OFF), "新ドルフィンの休みが入っていない");
+    must(d.closed.includes(nextMonday(1)), "月曜が入っていない");
+    must(Array.isArray(d.full), "満車の一覧が無い");
+  });
   await check("表24 休業日：ガイドの日付一覧に休みが入り、依頼も断る", async () => {
     const d = (await fetch(`${app}/api/guide-days`).then((y) => y.json())) as { closed?: string[] };
     must((d.closed ?? []).includes(D2_OFF), "休みが一覧に無い");

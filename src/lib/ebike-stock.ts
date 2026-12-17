@@ -93,3 +93,31 @@ export async function freeBikes(key: string, date: string): Promise<Used> {
   small -= guide - fromLarge;
   return { large: Math.max(0, large), small: Math.max(0, small) };
 }
+
+/** Days in [from, to] with no bike left at all (for the calendar: grey, can't be picked).
+ *  One Stripe search for all paid rentals and guide tours instead of one per day. */
+export async function fullDays(key: string, from: string, to: string): Promise<string[]> {
+  const used: Record<string, number> = {};
+  const add = (d: string | undefined, n: number) => { if (d && d >= from && d <= to) used[d] = (used[d] ?? 0) + n; };
+  for (const svc of ["ebike_rental", "guide_tour"]) {
+    let page: string | undefined;
+    for (let i = 0; i < 10; i++) {
+      const params = new URLSearchParams({ query: `metadata['service']:'${svc}' AND status:'succeeded'`, limit: "100" });
+      params.append("expand[]", "data.latest_charge");
+      if (page) params.set("page", page);
+      const r = await stripe(`/payment_intents/search?${params}`, key);
+      for (const pi of r.data ?? []) {
+        const ch = pi.latest_charge;
+        if (ch && typeof ch === "object" && ch.refunded) continue;
+        if (pi.metadata?.cancelled === "1") continue;
+        const n = svc === "guide_tour" ? Number(pi.metadata?.bikes ?? 0) || 0 : (Number(pi.metadata?.large ?? 0) || 0) + (Number(pi.metadata?.small ?? 0) || 0);
+        add(pi.metadata?.date, n);
+      }
+      if (!r.has_more) break;
+      page = r.next_page;
+    }
+  }
+  for (const h of EBIKE_HOLDS) add(h.date, h.large + h.small);
+  const total = FLEET.large + FLEET.small;
+  return Object.keys(used).filter((d) => used[d] >= total).sort();
+}

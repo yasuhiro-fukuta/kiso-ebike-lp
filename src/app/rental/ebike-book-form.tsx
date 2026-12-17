@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DayPicker, useDays } from "../day-picker";
 import { CreditCard, Mail } from "lucide-react";
 import { SiteNav, SiteFooter } from "../chrome";
 import {
@@ -25,6 +26,7 @@ export default function EbikeBookForm({ lang }: { lang: Lang }) {
   const t = (en: string, jaText: string) => (ja ? jaText : en);
 
   const [date, setDate] = useState("");
+  const days = useDays("ebike", lang);
   const [free, setFree] = useState<Free | null>(null);
   const [closed, setClosed] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
@@ -165,10 +167,14 @@ export default function EbikeBookForm({ lang }: { lang: Lang }) {
 
       <section className="bk-sec">
         <div className="bk-card">
-          <label className="bk-field">
+          <div className="bk-field">
             <span>{t("Date", "日付")}</span>
-            <input type="date" value={date} min={jstNow().tomorrow} onChange={(e) => setDate(e.target.value)} />
-          </label>
+            {days ? (
+              <DayPicker lang={lang} value={date} min={days.from} max={days.to} closed={days.closed} full={days.full} onChange={setDate} />
+            ) : (
+              <input type="date" value={date} min={jstNow().tomorrow} onChange={(e) => setDate(e.target.value)} />
+            )}
+          </div>
 
           {!date && <p className="bk-info">{t("Choose a date first — free bikes for that day appear here.", "まず日付を選んでください。その日の空き台数が出ます。")}</p>}
           {checking && <p className="bk-info">{t("Checking availability…", "空き状況を確かめています…")}</p>}
