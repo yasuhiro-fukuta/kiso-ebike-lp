@@ -2,6 +2,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { dateProblem } from "../../ebike-booking";
 import { freeBikes } from "../../../lib/ebike-stock";
+import { d2IsClosed, closedMessage } from "../../../lib/d2-calendar";
 
 export async function GET(req: NextRequest) {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -10,6 +11,7 @@ export async function GET(req: NextRequest) {
   const lang = req.nextUrl.searchParams.get("lang") === "ja" ? "ja" : "en";
   const problem = dateProblem(date, lang);
   if (problem) return NextResponse.json({ large: 0, small: 0, closed: problem });
+  if (await d2IsClosed("EBIKE", date)) return NextResponse.json({ large: 0, small: 0, closed: closedMessage(lang) });
   try {
     const free = await freeBikes(key, date);
     return NextResponse.json(free, { headers: { "Cache-Control": "no-store" } });

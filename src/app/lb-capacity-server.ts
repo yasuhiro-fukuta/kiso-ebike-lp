@@ -7,6 +7,7 @@
  *  count as 0 — the checkout still checks Stripe, so we never double-book a
  *  paid day. */
 import { CLOSED_DAYS } from "./closed-days";
+import { d2ClosedDays } from "../lib/d2-calendar";
 import { stripeBase } from "../lib/stripe-base";
 import { addBooking, normIso, type LbAvailability } from "./lb-availability";
 
@@ -140,8 +141,9 @@ export function stripeGetter(key: string): Stripe {
  *  (the checkout must not sell a seat it can't count). */
 export async function loadAvailability(key: string | undefined): Promise<LbAvailability> {
   const used: Record<string, number> = {};
-  const [closedRows, manualRows] = await Promise.all([sheetCsv("休業日"), sheetCsv("手入力予約")]);
+  const [closedRows, manualRows, d2Closed] = await Promise.all([sheetCsv("休業日"), sheetCsv("手入力予約"), d2ClosedDays("LUGGAGE")]);
   const closed = new Set<string>(CLOSED_DAYS);
+  for (const d of d2Closed) closed.add(d); // 新ドルフィン M15_休業日
   if (closedRows) for (const d of closedFromRows(closedRows)) closed.add(d);
   if (manualRows) manualFromRows(manualRows, used);
   if (key) await stripeUsed(stripeGetter(key), used);

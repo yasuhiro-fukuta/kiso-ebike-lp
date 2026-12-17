@@ -4,6 +4,7 @@
 import http from "node:http";
 
 const port = Number(process.argv[2] || 4999);
+const d2Closed = (process.argv[3] || "").split(",").filter(Boolean); // days off set in d2 (M15_休業日), for the test
 const base = `http://127.0.0.1:${port}`;
 let n = 0;
 const id = (p) => `${p}_test_${(++n).toString().padStart(6, "0")}`;
@@ -66,6 +67,7 @@ http
       if (p === "/d2" && req.method === "POST") {
         const b = JSON.parse(raw || "{}");
         if (b.token !== "d2-e2e-token") return send(res, 200, { ok: false, error: "forbidden" });
+        if (b.op === "calendar") return send(res, 200, { ok: true, closed: { ALL: d2Closed, EBIKE: [], LUGGAGE: [], GUIDE: [] }, capacity: { MOVE: 4, PICO: 2, CAR: 1 }, free: {} });
         d2events.push(b.event);
         return send(res, 200, { ok: true });
       }

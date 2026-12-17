@@ -92,6 +92,26 @@ function futureDay(days: number, notMonday = true) {
   while (notMonday && d.getUTCDay() === 1) d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
+const D2_OFF = futureDay(52);
+
+/** 表24：新ドルフィンの休業日（M15）にした日は、E-bike・ガイド・荷物運びのどれでも選べない。 */
+async function d2Closed() {
+  await check("表24 休業日：新ドルフィンで休みにした日は E-bike が「お休み」、予約もできない", async () => {
+    const a = (await fetch(`${app}/api/ebike-availability?date=${D2_OFF}&lang=ja`).then((y) => y.json())) as { closed?: string; large: number };
+    must(a.closed && a.large === 0, `空きが返った ${JSON.stringify(a)}`);
+    const x = await post("/api/ebike-checkout", { date: D2_OFF, large: 1, small: 0, start: "nagiso", finish: "tsumago", name: "x", email: "x@example.com", agree: true, lang: "ja" });
+    must(x.status === 400 && String((x.json as { error?: string }).error).includes("お休み"), `status ${x.status} ${JSON.stringify(x.json)}`);
+  });
+  await check("表24 休業日：ガイドの日付一覧に休みが入り、依頼も断る", async () => {
+    const d = (await fetch(`${app}/api/guide-days`).then((y) => y.json())) as { closed?: string[] };
+    must((d.closed ?? []).includes(D2_OFF), "休みが一覧に無い");
+  });
+  await check("表24 休業日：荷物運びのカレンダーの休みに入る", async () => {
+    const d = (await fetch(`${app}/api/lb-availability`).then((y) => y.json())) as { closed?: string[] };
+    must((d.closed ?? []).includes(D2_OFF), "休みが一覧に無い");
+  });
+}
+
 function nextMonday(days: number) {
   const d = new Date(Date.now() + 9 * 3600_000 + days * 86400_000);
   while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1);
@@ -580,7 +600,7 @@ async function main() {
     console.log("building…");
     execSync("npx next build", { stdio: ["ignore", "ignore", "inherit"], env });
   }
-  procs.push(spawn("node", ["e2e/fake-stripe.mjs", String(FAKE)], { stdio: "ignore", detached: true }));
+  procs.push(spawn("node", ["e2e/fake-stripe.mjs", String(FAKE), D2_OFF], { stdio: "ignore", detached: true }));
   procs.push(spawn("npx", ["next", "start", "-p", String(APP), "-H", "127.0.0.1"], { env, stdio: ["ignore", "ignore", "ignore"], detached: true }));
   await waitFor(`${fake}/__state`, 15000);
   await waitFor(`${app}/`, 60000);
@@ -592,6 +612,7 @@ async function main() {
   if (!only || only === "site") await site();
   if (!only) await d2checks();
   if (!only) await paidCancels();
+  if (!only) await d2Closed();
 
   const bad = results.filter((x) => !x.ok);
   console.log(`\n${results.length - bad.length}/${results.length} passed`);

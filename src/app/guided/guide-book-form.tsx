@@ -20,6 +20,7 @@ export default function GuideBookForm({ lang }: { lang: Lang }) {
   const [stay, setStay] = useState("");
   const [note, setNote] = useState("");
   const [taken, setTaken] = useState<string[] | null>(null);
+  const [closedDays, setClosedDays] = useState<string[]>([]);
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -30,7 +31,10 @@ export default function GuideBookForm({ lang }: { lang: Lang }) {
   useEffect(() => {
     fetch("/api/guide-days")
       .then((r) => r.json())
-      .then((j) => setTaken(Array.isArray(j.taken) ? j.taken : []))
+      .then((j) => {
+        setTaken(Array.isArray(j.taken) ? j.taken : []);
+        setClosedDays(Array.isArray(j.closed) ? j.closed : []);
+      })
       .catch(() => setTaken([]));
   }, []);
   useEffect(() => {
@@ -38,7 +42,7 @@ export default function GuideBookForm({ lang }: { lang: Lang }) {
   }, [tour.minRiders, tour.maxRiders]);
   useEffect(() => setErr(null), [tourId, date, riders]);
 
-  const dateMsg = date ? dateProblem(date, lang) ?? (taken?.includes(date) ? t("We already have a tour that day. Please choose another date.", "この日はほかのツアーが入っています。別の日をお選びください。") : null) : null;
+  const dateMsg = date ? dateProblem(date, lang) ?? (closedDays.includes(date) ? t("We're closed on that day.", "この日はお休みです。") : null) ?? (taken?.includes(date) ? t("We already have a tour that day. Please choose another date.", "この日はほかのツアーが入っています。別の日をお選びください。") : null) : null;
   const missing = [
     !date && t("Choose a date", "日付を選んでください"),
     dateMsg,

@@ -4,6 +4,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { quote, spot, SIZE_LABEL, CANCEL_POLICY, PRICE_PER_BIKE, HOURS, type Lang } from "../../ebike-booking";
 import { freeBikes, stripe } from "../../../lib/ebike-stock";
+import { d2IsClosed, closedMessage } from "../../../lib/d2-calendar";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
 
   const q = quote(input, lang);
   if (!q.ok) return NextResponse.json({ error: q.message }, { status: 400 });
+  if (await d2IsClosed("EBIKE", input.date)) return NextResponse.json({ error: closedMessage(lang) }, { status: 400 });
 
   try {
     const free = await freeBikes(key, input.date);
