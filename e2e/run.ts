@@ -93,6 +93,8 @@ function futureDay(days: number, notMonday = true) {
   return d.toISOString().slice(0, 10);
 }
 const D2_OFF = futureDay(52);
+const D2_NOCAR_G = futureDay(60); // 車1台が荷物運びで埋まっている日（ガイド下りは選べない）
+const D2_NOCAR_L = futureDay(64); // 車1台がガイド下りで埋まっている日（荷物運びは選べない）
 
 /** 確認メールの取りこぼし：払ったあと確定画面を開かなかったお客様にも、毎時の見回りで確定メールが1通届き、新ドルフィンにも支払いが届く。 */
 async function sweep() {
@@ -141,6 +143,20 @@ async function d2Closed() {
   await check("表24 休業日：ガイドの日付一覧に休みが入り、依頼も断る", async () => {
     const d = (await fetch(`${app}/api/guide-days`).then((y) => y.json())) as { closed?: string[] };
     must((d.closed ?? []).includes(D2_OFF), "休みが一覧に無い");
+  });
+  await check("車1台（12/18）：荷物運びの日はガイド下りを断り、早朝ツアーは受ける。一覧にも出る", async () => {
+    const d = (await fetch(`${app}/api/guide-days`).then((y) => y.json())) as { noCar?: string[] };
+    must((d.noCar ?? []).includes(D2_NOCAR_G), "車の埋まった日が一覧に無い");
+    const g = { id: "GT-0101-E2EC", lang: "ja" as const, tour: "downhill" as const, date: D2_NOCAR_G, riders: 2, name: "車 太郎", email: "car@example.com" };
+    const x = await post("/api/guide-request", { r: encodeGuide(g) });
+    must(x.status === 409 && /車/.test(JSON.stringify(x.json)), `下りが通った ${x.status}`);
+    const y = await post("/api/guide-request", { r: encodeGuide({ ...g, id: "GT-0101-E2ED", tour: "morning" as const }) });
+    must(y.status === 200, `早朝ツアーが断られた ${y.status} ${JSON.stringify(y.json)}`);
+  });
+  await check("車1台（12/18）：ガイド下りの日は荷物運びのカレンダーで選べない", async () => {
+    const d = (await fetch(`${app}/api/lb-availability`).then((y) => y.json())) as { closed?: string[] };
+    must((d.closed ?? []).includes(D2_NOCAR_L), "ガイド下りの日が選べてしまう");
+    must(!(d.closed ?? []).includes(D2_NOCAR_G), "荷物運び同士の日まで止めている");
   });
   await check("表24 休業日：荷物運びのカレンダーの休みに入る", async () => {
     const d = (await fetch(`${app}/api/lb-availability`).then((y) => y.json())) as { closed?: string[] };
@@ -636,7 +652,7 @@ async function main() {
     console.log("building…");
     execSync("npx next build", { stdio: ["ignore", "ignore", "inherit"], env });
   }
-  procs.push(spawn("node", ["e2e/fake-stripe.mjs", String(FAKE), D2_OFF], { stdio: "ignore", detached: true }));
+  procs.push(spawn("node", ["e2e/fake-stripe.mjs", String(FAKE), D2_OFF, D2_NOCAR_G, D2_NOCAR_L], { stdio: "ignore", detached: true }));
   procs.push(spawn("npx", ["next", "start", "-p", String(APP), "-H", "127.0.0.1"], { env, stdio: ["ignore", "ignore", "ignore"], detached: true }));
   await waitFor(`${fake}/__state`, 15000);
   await waitFor(`${app}/`, 60000);

@@ -6,6 +6,8 @@ export type D2Calendar = {
   closed: { ALL: string[]; EBIKE: string[]; LUGGAGE: string[]; GUIDE: string[] };
   capacity: Record<string, number>;
   free: Record<string, Record<string, number>>;
+  /** 車の在庫で取れない日（12/18 社長決定：車1台なら、ガイド下りの日は荷物運びを、荷物運びの日はガイド下りを選べない） */
+  noCar?: { GUIDE: string[]; LUGGAGE: string[] };
 };
 
 let memo: { at: number; v: D2Calendar | null } | null = null;
@@ -29,7 +31,7 @@ export async function d2Calendar(): Promise<D2Calendar | null> {
     });
     clearTimeout(timer);
     const j = (await res.json().catch(() => null)) as (D2Calendar & { ok?: boolean }) | null;
-    if (j?.ok && j.closed) v = { closed: j.closed, capacity: j.capacity ?? {}, free: j.free ?? {} };
+    if (j?.ok && j.closed) v = { closed: j.closed, capacity: j.capacity ?? {}, free: j.free ?? {}, noCar: j.noCar ?? { GUIDE: [], LUGGAGE: [] } };
   } catch {
     v = null;
   }
@@ -45,6 +47,15 @@ export async function d2ClosedDays(kind: D2Kind): Promise<string[]> {
   if (!c) return [];
   return [...new Set([...(c.closed.ALL ?? []), ...(c.closed[kind] ?? [])])].sort();
 }
+
+/** Days the company car is already taken by the other service (guide downhill ↔ luggage bus). */
+export async function d2NoCarDays(kind: "GUIDE" | "LUGGAGE"): Promise<string[]> {
+  const c = await d2Calendar();
+  return [...(c?.noCar?.[kind] ?? [])].sort();
+}
+
+export const noCarMessage = (lang: "en" | "ja") =>
+  lang === "ja" ? "この日は送迎の車が空いていません。別の日をお選びください。" : "Our support car is already booked that day. Please choose another date.";
 
 export async function d2IsClosed(kind: D2Kind, date: string): Promise<boolean> {
   return (await d2ClosedDays(kind)).includes(date);
