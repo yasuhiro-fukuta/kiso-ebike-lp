@@ -11,7 +11,7 @@ export default function StayPage() {
       <SiteNav />
 
       <FloatBook href={WHATSAPP_URL}>
-        <MessageCircle size={18} /> Book on WhatsApp
+        <MessageCircle size={18} /> Book online
       </FloatBook>
 
       {/* PAGE HEAD */}
@@ -131,8 +131,7 @@ export default function StayPage() {
           over the valley.
         </p>
         <p style={{ fontWeight: 300, color: "#3a352d", maxWidth: "56ch" }}>
-          Details and opening dates will appear here first — or ask us on
-          WhatsApp and we&apos;ll keep you posted.
+          Details and opening dates will appear here first — or email us and we&apos;ll keep you posted.
         </p>
       </section>
 

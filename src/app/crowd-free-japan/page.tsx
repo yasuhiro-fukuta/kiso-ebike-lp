@@ -128,7 +128,7 @@ export default function CrowdFreeJapanPage() {
       <SiteNav />
 
       <FloatBook href={WHATSAPP_URL}>
-        <MessageCircle size={18} /> Ask on WhatsApp
+        <MessageCircle size={18} /> Ask by email
       </FloatBook>
 
       {/* PAGE HEAD */}
@@ -215,7 +215,7 @@ export default function CrowdFreeJapanPage() {
             rel="noopener noreferrer"
             className="stay-cta"
           >
-            <MessageCircle size={16} /> Plan your Kiso days on WhatsApp
+            <MessageCircle size={16} /> Plan your Kiso days by email
           </a>
         </div>
         <p className="pay-note">

@@ -11,7 +11,7 @@ export default function JaShodoPage() {
       <SiteNav lang="ja" />
 
       <FloatBook href="/ja/book?s=shodo">
-        <MessageCircle size={18} /> WhatsAppで相談
+        <MessageCircle size={18} /> メールで相談
       </FloatBook>
 
       {/* HERO */}
@@ -89,13 +89,13 @@ export default function JaShodoPage() {
             <p>
               <small>毎週月曜日は定休です。</small>
             </p>
-            <div className="how-to-book-label">予約方法 · WhatsApp</div>
+            <div className="how-to-book-label">予約方法 · メール</div>
             <div className="shodo-cta-row">
               <a
                 href="/ja/book?s=shodo"
                 className="special-cta shodo-cta"
               >
-                <MessageCircle size={18} /> WhatsAppで相談・予約
+                <MessageCircle size={18} /> メールで相談・予約
               </a>
               <a href={SUPPORT_MAILTO} className="shodo-cta-alt">
                 <Mail size={16} /> メールでも

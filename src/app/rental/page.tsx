@@ -8,7 +8,7 @@ import {
   Leaf,
   Mountain,
   Lightbulb,
-  MessageCircle,
+  CreditCard,
 } from "lucide-react";
 import {
   GOOGLE_MAPS_URL,
@@ -23,8 +23,8 @@ export default function RentalPage() {
     <div className="lp">
       <SiteNav />
 
-      <FloatBook href="/book?s=rental">
-        <MessageCircle size={18} /> Book on WhatsApp
+      <FloatBook href="/rental/book">
+        <CreditCard size={18} /> Book & pay online
       </FloatBook>
 
       {/* PAGE HEAD */}
@@ -152,39 +152,38 @@ export default function RentalPage() {
       {/* HOW IT WORKS */}
       <section className="drop-sec" id="how">
         <div className="drop-inner">
-          <span className="eyebrow">How it works · All on WhatsApp</span>
+          <span className="eyebrow">How it works · Book online, no chat needed</span>
           <h2>
             No shop, no counter. <em>Five steps on your phone.</em>
           </h2>
           <p>
-            The bike comes to you and stays where you finish. Everything in
-            between happens in one WhatsApp chat.
+            The bike comes to you and stays where you finish. You book and
+            pay online, and everything after that arrives by email.
           </p>
           <div className="drop-steps cols5">
             <div className="drop-step">
               <div className="dnum">1</div>
               <h3>Book by the day before</h3>
               <p>
-                Message us on WhatsApp by the day before your ride: the
-                date, how many riders, and where you want to start.
+                Pick your date online by 23:00 the day before: you see how
+                many bikes are free, choose where to start and finish, and pay.
               </p>
             </div>
             <div className="drop-step">
               <div className="dnum">2</div>
               <h3>Your bike is waiting</h3>
               <p>
-                Once your booking is confirmed we send a payment link —
-                please pay by the day before. Right after paying you land on a
-                short consent form; send it and your lock code arrives by
-                email. By 9:00 on the day,
+                Your booking is confirmed the moment you pay, and a
+                confirmation email follows. Send the short consent form from
+                that email and your lock code arrives by email. By 9:00 on the day,
                 the bikes are ready at the spot you chose.
               </p>
             </div>
             <div className="drop-step">
               <div className="dnum">3</div>
-              <h3>One message, everything</h3>
+              <h3>One email, everything</h3>
               <p>
-                That morning, one WhatsApp message brings a photo of the
+                That morning, one email brings a photo of the
                 spot, a map pin and your drop-off spot. The{" "}
                 <Link href="/ride">ride-day guide</Link> covers the rest, so
                 you can set off without waiting for a reply.
@@ -196,7 +195,7 @@ export default function RentalPage() {
               <p>
                 Finish at any spot in the area (it doesn&apos;t have to be
                 where you started). Lock the bike, take a photo and send
-                it to us on WhatsApp.
+                it by replying to your confirmation email.
               </p>
             </div>
             <div className="drop-step">
@@ -278,17 +277,16 @@ export default function RentalPage() {
 
       {/* HOW TO BOOK */}
       <section className="booking" id="book">
-        <span className="eyebrow">How to book · via WhatsApp</span>
+        <span className="eyebrow">How to book · Online, instant</span>
         <h2>
           One message, <em>and the bike is yours.</em>
         </h2>
         <p>
-          By the day before your ride, send us your date, number of riders,
-          and where you want to start. We&apos;ll confirm your bikes. Once
-          confirmed, we send a payment link — please pay by the day before.
-          Right after paying, a short consent form opens; send it
-          and your lock code arrives by email. On the morning of your
-          ride, the bike&apos;s spot arrives in one message. Full refund if you
+          Book online by 23:00 the day before your ride: pick the date, see
+          how many bikes are free, and pay — your booking is confirmed on the
+          spot and a confirmation email follows. Send the short consent form
+          from that email and your lock code arrives by email. On the morning
+          of your ride, the bike&apos;s spot arrives by email. Full refund if you
           cancel 3 or more days before; 50% refund if you cancel 1–2 days
           before; no refund on the day (rain included). Bikes are
           yours from 9:00 to 18:00 as standard — need them earlier or later?
@@ -297,12 +295,10 @@ export default function RentalPage() {
 
         <div className="square-embed">
           <a
-            href="/book?s=rental"
+            href="/rental/book"
             className="booking-cta"
-            target="_blank"
-            rel="noopener noreferrer"
           >
-            <MessageCircle size={18} /> Book on WhatsApp
+            <CreditCard size={18} /> Book & pay online
           </a>
         </div>
 
@@ -337,8 +333,8 @@ export default function RentalPage() {
             Wherever suits you. We deliver the bikes to the spot you choose
             anywhere in the Tsumago–Nojiri area, and you can leave them at
             any spot in the area when you finish, even somewhere different
-            from where you started. Just lock up, send us a photo on
-            WhatsApp, and we collect the bike that night. There is no shop
+            from where you started. Just lock up, reply to your
+            confirmation email with a photo, and we collect the bike that night. There is no shop
             you have to come back to.
           </p>
         </details>

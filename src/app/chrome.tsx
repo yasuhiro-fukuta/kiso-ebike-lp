@@ -14,6 +14,8 @@ import {
   Menu,
   X,
   MessageCircle,
+  Bike,
+  Package,
   ChevronDown,
   Share2,
   Link2,
@@ -29,8 +31,6 @@ import {
   PHONE,
   PHONE_TEL,
   FEEDBACK_URL,
-  WHATSAPP_URL,
-  WHATSAPP_URL_JA,
 } from "./site";
 
 export type Lang = "en" | "ja";
@@ -335,12 +335,8 @@ export function SiteNav({ lang = "en" }: { lang?: Lang }) {
             <Link href={SHODO_HREF[lang]} onClick={() => setOpen(false)}>
               {SHODO_LABEL[lang]}
             </Link>
-            <a
-              href={lang === "ja" ? WHATSAPP_URL_JA : WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <MessageCircle size={15} /> WhatsApp
+            <a href={SUPPORT_MAILTO}>
+              <MessageCircle size={15} /> {lang === "ja" ? "メールで問い合わせ" : "Email us"}
             </a>
             <Link href="/ja/recruit" className="nav-recruit" onClick={() => setOpen(false)}>
               {RECRUIT_LABEL[lang]}
@@ -396,14 +392,11 @@ export function AllInOnePack({
           </li>
         </ul>
         <div className="allinone-actions">
-          <a
-            href={ja ? "/ja/book?s=pack" : "/book?s=pack"}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="allinone-cta"
-          >
-            <MessageCircle size={16} />{" "}
-            {ja ? "パッケージをWhatsAppで予約" : "Book the package on WhatsApp"}
+          <Link href={ja ? "/ja/rental/book" : "/rental/book"} className="allinone-cta">
+            <Bike size={16} /> {ja ? "E-bikeを予約する" : "Book the e-bikes"}
+          </Link>
+          <a href={ja ? "https://luggagebusnakasendo.com/ja/book" : "https://luggagebusnakasendo.com/book"} className="allinone-cta">
+            <Package size={16} /> {ja ? "荷物運びを依頼する" : "Request the luggage shuttle"}
           </a>
           {link && (
             <Link
@@ -561,8 +554,8 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
         </span>
         <span>
           {ja
-            ? "WhatsAppで予約 · お支払いは予約時(カード・PayPay)"
-            : "Book on WhatsApp · pay when you book (card or PayPay)"}
+            ? "予約・お問い合わせはサイトとメールで · お急ぎは電話 +81 90-3839-2354（WhatsApp通話可）"
+            : "Book on this site, questions by email · urgent? call +81 90-3839-2354 (WhatsApp calls OK)"}
         </span>
       </div>
     </footer>

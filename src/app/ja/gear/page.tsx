@@ -17,7 +17,7 @@ export default function JaGearPage() {
       <SiteNav lang="ja" />
 
       <FloatBook href="/ja/book?s=gear">
-        <MessageCircle size={18} /> WhatsAppで相談
+        <MessageCircle size={18} /> メールで相談
       </FloatBook>
 
       {/* PAGE HEAD */}
@@ -27,7 +27,7 @@ export default function JaGearPage() {
           <em>安全のお守り</em>に。
         </h1>
         <p>
-          中山道や渓谷を歩く・走るなら、熊スプレーを1本持っていってください。宿で受け取るときに使い方を説明します。先にWhatsAppでご予約ください。お支払いはカード決済リンクで。毎週月曜日は定休です。
+          中山道や渓谷を歩く・走るなら、熊スプレーを1本持っていってください。宿で受け取るときに使い方を説明します。先にメールでご予約ください。お支払いはカード決済リンクで。毎週月曜日は定休です。
         </p>
       </header>
 
@@ -67,20 +67,20 @@ export default function JaGearPage() {
             </div>
           ))}
         </div>
-        <p className="drop-note">熊スプレーと一緒に、WhatsAppでお申し付けください。</p>
+        <p className="drop-note">熊スプレーと一緒に、メールでお申し付けください。</p>
       </section>
 
       {/* 予約と決済 */}
       <section className="mini-sec" id="book">
         <span className="eyebrow">予約と決済</span>
-        <h2>WhatsAppでひとこと。承認後に決済リンクをお送りします。</h2>
+        <h2>メールでひとこと。承認後に決済リンクをお送りします。</h2>
         <div className="pay-row">
           <Link href="/ja/book?s=gear" className="stay-cta">
-            <MessageCircle size={16} /> 熊スプレーをWhatsAppで予約
+            <MessageCircle size={16} /> 熊スプレーをメールで予約
           </Link>
         </div>
         <p className="pay-note" style={{ textAlign: "left", marginLeft: 0 }}>
-          承認後にWhatsAppでカード決済リンクをお送りします。飛び込み・現金払いはできません。先にご予約ください。
+          承認後にメールでカード決済リンクをお送りします。飛び込み・現金払いはできません。先にご予約ください。
         </p>
       </section>
 

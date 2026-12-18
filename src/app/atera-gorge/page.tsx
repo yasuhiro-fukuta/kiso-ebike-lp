@@ -44,7 +44,7 @@ export default function AteraGorgePage() {
       <SiteNav />
 
       <FloatBook href="/book?s=atera">
-        <MessageCircle size={18} /> Reserve on WhatsApp
+        <MessageCircle size={18} /> Reserve by email
       </FloatBook>
 
       {/* HERO */}
@@ -176,7 +176,7 @@ export default function AteraGorgePage() {
 
         <div className="atera-note">
           E-bikes are <strong>reservation only</strong> (¥4,000 per bike per
-          day). Message us on WhatsApp{" "}
+          day). Email us{" "}
           <strong>by the day before</strong> with your date and number of
           bikes — hand-over at Nojiri Station can be arranged.
         </div>
@@ -186,7 +186,7 @@ export default function AteraGorgePage() {
             href="/book?s=atera"
             className="special-cta"
           >
-            <MessageCircle size={18} /> Reserve on WhatsApp
+            <MessageCircle size={18} /> Reserve by email
           </a>
         </div>
       </main>

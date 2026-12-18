@@ -73,7 +73,7 @@ export default function SnowboardRoutePage() {
       <SiteNav />
 
       <FloatBook href={WHATSAPP_URL}>
-        <MessageCircle size={18} /> Ask on WhatsApp
+        <MessageCircle size={18} /> Ask by email
       </FloatBook>
 
       {/* PAGE HEAD */}
@@ -234,7 +234,7 @@ export default function SnowboardRoutePage() {
         <div className="pay-notify">
           <p>
             <strong>
-              Stage 2 runs through our house. Message us on WhatsApp for
+              Stage 2 runs through our house. Email us for
               the Hirugami pickup, the luggage holding, and your night at
               Kashiwaya — we reply in English.
             </strong>
@@ -245,7 +245,7 @@ export default function SnowboardRoutePage() {
             rel="noopener noreferrer"
             className="stay-cta"
           >
-            <MessageCircle size={16} /> Plan the Nakasendo day on WhatsApp
+            <MessageCircle size={16} /> Plan the Nakasendo day by email
           </a>
         </div>
         <p className="pay-note">

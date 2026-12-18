@@ -42,7 +42,7 @@ export default function AteraPage() {
       <SiteNav lang="ja" />
 
       <FloatBook href="/ja/book?s=atera">
-        <MessageCircle size={18} /> WhatsAppで予約
+        <MessageCircle size={18} /> メールで予約
       </FloatBook>
 
       {/* HERO */}
@@ -144,7 +144,7 @@ export default function AteraPage() {
         </p>
 
         <div className="atera-note">
-          E-bikeは<strong>ご予約制</strong>(1台4,000円/日)です。WhatsAppから
+          E-bikeは<strong>ご予約制</strong>(1台4,000円/日)です。メールで
           <strong>前日まで</strong>に、ご希望日と台数をお送りください。
           野尻駅での受け渡しもご相談いただけます。
         </div>
@@ -154,7 +154,7 @@ export default function AteraPage() {
             href="/ja/book?s=atera"
             className="special-cta"
           >
-            <MessageCircle size={18} /> WhatsAppで予約する
+            <MessageCircle size={18} /> メールで予約する
           </a>
         </div>
       </main>

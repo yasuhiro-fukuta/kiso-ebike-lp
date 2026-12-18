@@ -1,7 +1,8 @@
 import { MousePointerClick, CreditCard, CheckCircle2, Truck, Camera, Building2, ShieldCheck, Package, Train, CalendarDays } from "lucide-react";
 import { LB_COMPENSATION_YEN, LB_COMPENSATION_PERSON_YEN, LB_NAKATSUGAWA_DROP, LB_YAMATO_RELAY } from "../lb-config";
-import { yen, SEASON_START, SEASON_END, SEASON_TEXT, COMPENSATION_TEXT } from "../luggage-bus";
-import { CLOSED_DAYS } from "../closed-days";
+import { yen, SEASON_START, SEASON_END, COMPENSATION_TEXT } from "../luggage-bus";
+import { useLbAvailability } from "./use-availability";
+import { dayStatus } from "../lb-availability";
 
 type Lang = "en" | "ja";
 
@@ -30,8 +31,8 @@ export function LbInstantSteps({ lang }: { lang: Lang }) {
       </div>
       <p className="drop-note">
         {ja
-          ? "見積もりを頼んで返事を待つ必要はありません。範囲内なら、一覧にない宿でもその場で確定します(6個以上だけWhatsAppで)。"
-          : "No need to ask for a quote and wait for a reply. Anywhere on our route — even an inn that isn't listed — is confirmed on the spot (only 6+ bags go through WhatsApp)."}
+          ? "見積もりを頼んで返事を待つ必要はありません。範囲内なら、一覧にない宿でもその場で確定します(20個まで)。"
+          : "No need to ask for a quote and wait for a reply. Anywhere on our route — even an inn that isn't listed — is confirmed on the spot (up to 20 bags)."}
       </p>
     </section>
   );
@@ -118,6 +119,8 @@ export function LbArrangements({ lang }: { lang: Lang }) {
  *  (2026-11-24 社長). Extra closing days from the shared calendar are marked too. */
 export function LbServiceCalendar({ lang }: { lang: Lang }) {
   const ja = lang === "ja";
+  // 2026-12-01 社長: 休業日は「休み」、20個に達した日は「満室」と出す。
+  const { av } = useLbAvailability();
   const months: { y: number; m: number }[] = [];
   let y = Number(SEASON_START.slice(0, 4));
   let m = Number(SEASON_START.slice(5, 7));
@@ -133,11 +136,9 @@ export function LbServiceCalendar({ lang }: { lang: Lang }) {
   const MON_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   return (
     <section className="mini-sec" id="calendar">
-      <span className="eyebrow">{ja ? "運行カレンダー" : "Service calendar"}</span>
       <h2>
         <CalendarDays size={22} /> {ja ? "2027年3月〜2028年2月、月曜以外は毎日運行。" : "March 2027 – February 2028, every day except Mondays."}
       </h2>
-      <p className="drop-note">{ja ? `運行期間:${SEASON_TEXT.ja}` : `We run ${SEASON_TEXT.en}.`}</p>
       <div className="lb-cal-grid">
         {months.map(({ y, m }) => {
           const first = new Date(Date.UTC(y, m - 1, 1));
@@ -156,10 +157,12 @@ export function LbServiceCalendar({ lang }: { lang: Lang }) {
                 {cells.map((d, i) => {
                   if (d === null) return <span key={`e${i}`} />;
                   const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-                  const off = new Date(`${iso}T00:00:00Z`).getUTCDay() === 1 || CLOSED_DAYS.has(iso);
+                  const st = dayStatus(av, iso);
+                  const label = st === "closed" ? (ja ? "休み" : "Off") : st === "full" ? (ja ? "満室" : "Full") : ja ? "運行" : "Running";
                   return (
-                    <span key={iso} className={off ? "lb-cal-d off" : "lb-cal-d on"} title={off ? (ja ? "運休" : "No runs") : ja ? "運行" : "Running"}>
+                    <span key={iso} data-date={iso} data-status={st} className={`lb-cal-d ${st === "open" ? "on" : st === "full" ? "full" : "off"}`} title={label}>
                       {d}
+                      {st !== "open" && <small>{label}</small>}
                     </span>
                   );
                 })}
@@ -169,7 +172,9 @@ export function LbServiceCalendar({ lang }: { lang: Lang }) {
         })}
       </div>
       <p className="drop-note">
-        <span className="lb-cal-d on">1</span> {ja ? "運行" : "running"} <span className="lb-cal-d off">1</span> {ja ? "運休(毎週月曜など)" : "no runs (Mondays etc.)"}
+        <span className="lb-cal-d on">1</span> {ja ? "運行(予約できます)" : "running (bookable)"} <span className="lb-cal-d off">1</span>{" "}
+        {ja ? "休み(毎週月曜・臨時休業)" : "off (Mondays, extra closing days)"} <span className="lb-cal-d full">1</span>{" "}
+        {ja ? "満室(1日20個に達した日)" : "full (20 bags booked that day)"}
       </p>
     </section>
   );

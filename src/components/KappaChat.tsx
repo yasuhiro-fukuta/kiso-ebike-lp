@@ -6,7 +6,7 @@ import { Send } from "lucide-react";
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
 const AVATAR = "/kappa.svg";
-const WA = "https://wa.me/819038392354";
+const WA = "https://nakasendo-ebike.com/contact";
 
 const TEXT = {
   en: {
@@ -17,8 +17,8 @@ const TEXT = {
     staffChips: ["今日の仕事は？", "鍵の番号は？", "次はどこへ行く？"],
     placeholder: "Ask a question… / 質問をどうぞ…",
     foot: "AI answers may contain mistakes — to book or for anything urgent,",
-    footLink: "WhatsApp us",
-    error: `Sorry, I couldn't answer right now. Please try again in a moment, or reach us on WhatsApp: ${WA}`,
+    footLink: "Email us",
+    error: `Sorry, I couldn't answer right now. Please try again in a moment, or email us: ${WA} (urgent on the day: call +81 90-3839-2354)`,
   },
   ja: {
     greeting:
@@ -28,8 +28,8 @@ const TEXT = {
     staffChips: ["今日の仕事は？", "鍵の番号は？", "次はどこへ行く？"],
     placeholder: "質問をどうぞ…",
     foot: "AIの回答には誤りがあり得ます。予約・お急ぎの用件は",
-    footLink: "WhatsAppへ",
-    error: `いま答えられませんでした。少し待ってもう一度どうぞ。お急ぎは WhatsApp へ：${WA}`,
+    footLink: "メールで",
+    error: `いま答えられませんでした。少し待ってもう一度どうぞ。メールはこちら：${WA}（当日のお急ぎはお電話 +81 90-3839-2354）`,
   },
 };
 

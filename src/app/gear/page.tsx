@@ -17,7 +17,7 @@ export default function GearPage() {
       <SiteNav />
 
       <FloatBook href="/book?s=gear">
-        <MessageCircle size={18} /> Ask on WhatsApp
+        <MessageCircle size={18} /> Ask by email
       </FloatBook>
 
       {/* PAGE HEAD */}
@@ -29,7 +29,7 @@ export default function GearPage() {
         <p>
           If you&apos;re walking the Nakasendo or heading into the gorges,
           take a can of bear spray with you. We show you how to use it when
-          you pick it up at the guesthouse. Book on WhatsApp first; card
+          you pick it up at the guesthouse. Book online first; card
           payment by link. Closed every Monday.
         </p>
       </header>
@@ -74,20 +74,20 @@ export default function GearPage() {
             </div>
           ))}
         </div>
-        <p className="drop-note">Just add them to your bear spray request on WhatsApp.</p>
+        <p className="drop-note">Just add them to your bear spray request by email.</p>
       </section>
 
       {/* BOOK & PAY */}
       <section className="mini-sec" id="book">
         <span className="eyebrow">Book &amp; pay</span>
-        <h2>Message us on WhatsApp — we confirm, then send a payment link.</h2>
+        <h2>Email us — we confirm, then send a payment link.</h2>
         <div className="pay-row">
           <Link href="/book?s=gear" className="stay-cta">
-            <MessageCircle size={16} /> Book bear spray on WhatsApp
+            <MessageCircle size={16} /> Book bear spray by email
           </Link>
         </div>
         <p className="pay-note" style={{ textAlign: "left", marginLeft: 0 }}>
-          Once we confirm, we send a card payment link on WhatsApp. No walk-ins,
+          Once we confirm, we send a card payment link by email. No walk-ins,
           no cash — booking first, please.
         </p>
       </section>
