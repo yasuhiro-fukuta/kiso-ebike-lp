@@ -1,5 +1,5 @@
 /** Server-only: send the booking confirmation email once, from Gmail.
- *  Needs GMAIL_USER (e.g. ravnicaguild@gmail.com) and GMAIL_APP_PASSWORD (a Google app password).
+ *  Needs GMAIL_USER (e.g. llcfromscratch@gmail.com) and GMAIL_APP_PASSWORD (a Google app password).
  *  Without them nothing is sent and the page still shows the confirmation.
  *  "Sent" is remembered on the Stripe PaymentIntent (metadata confirm_mail=1), so reloads never resend. */
 import { mailTransport } from "./mailer";

@@ -69,7 +69,7 @@ const SITE_FACTS = `
 - Guided full-day Kiso River Downhill: "7 Nakasendo post towns in one day, by e-bike" (Yabuhara to Nagiso, 48.9 km, mostly downhill).
 - Pages: rental https://nakasendo-ebike.com/rental / guided https://nakasendo-ebike.com/guided / explore https://nakasendo-ebike.com/explore / luggage shuttle https://luggagebusnakasendo.com / stay https://nakasendo-ebike.com/stay
 - Book: https://nakasendo-ebike.com/book (there is no guest login or account; book online on the site; questions by email)
-- Contact: email ravnicaguild@gmail.com (https://nakasendo-ebike.com/contact) / phone +81 90-3839-2354 (WhatsApp calls OK; WhatsApp is for calls only, not messages)
+- Contact: email llcfromscratch@gmail.com (https://nakasendo-ebike.com/contact) / phone +81 90-3839-2354 (WhatsApp calls OK; WhatsApp is for calls only, not messages)
 `;
 
 export function buildKappaPrompt(material: KappaMaterial | null, staff: boolean): string {

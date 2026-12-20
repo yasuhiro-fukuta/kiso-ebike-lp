@@ -75,7 +75,7 @@ export async function EbikeBookedView({ lang, sessionId }: { lang: Lang; session
       <section className="mini-sec">
         <p className="booking-alt">
           <Mail size={16} /> {ja ? "ご質問・変更・キャンセル：" : "Questions, changes or cancellation: "}
-          <a href={SUPPORT_MAILTO}>ravnicaguild@gmail.com</a>
+          <a href={SUPPORT_MAILTO}>llcfromscratch@gmail.com</a>
           {ja ? "（当日のお急ぎはお電話 " : " (urgent on the day? call "}
           <a href={PHONE_TEL}>{PHONE}</a>
           {ja ? "、WhatsApp通話可）" : ", WhatsApp call OK)"}

@@ -2,7 +2,7 @@
 import { TOURS, tourOf, priceText, type TourId } from "../app/guide-booking";
 import { yen, type Lang } from "../app/ebike-booking";
 
-export const GUIDE_MAIL = "ravnicaguild@gmail.com";
+export const GUIDE_MAIL = "llcfromscratch@gmail.com";
 
 export type GuideReq = { id: string; lang: Lang; tour: TourId; date: string; riders: number; name: string; email?: string; stay?: string; note?: string; payBy?: string };
 

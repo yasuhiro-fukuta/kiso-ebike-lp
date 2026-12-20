@@ -236,7 +236,7 @@ export default function EbikeBookForm({ lang }: { lang: Lang }) {
 
         <p className="booking-alt">
           <Mail size={16} /> {t("Questions? ", "ご質問は ")}
-          <a href={SUPPORT_MAILTO}>ravnicaguild@gmail.com</a>
+          <a href={SUPPORT_MAILTO}>llcfromscratch@gmail.com</a>
           {t(" · Urgent? Call ", " · お急ぎはお電話 ")}
           <a href={PHONE_TEL}>{PHONE}</a>
           {t(" (WhatsApp call OK)", "（WhatsApp通話可）")}

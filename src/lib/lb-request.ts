@@ -5,7 +5,7 @@
  *  This file runs in the browser and on the server (no Node APIs). */
 
 export type Lang = "en" | "ja";
-export const LB_MAIL = "ravnicaguild@gmail.com";
+export const LB_MAIL = "llcfromscratch@gmail.com";
 
 /** One day of the trip. */
 export type LbLeg = {

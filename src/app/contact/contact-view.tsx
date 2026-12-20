@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Copy, Mail, Phone } from "lucide-react";
 import { gmailComposeUrl, isPhone, mailtoUrl } from "../../lib/mail-open";
 
-export const CONTACT_MAIL = "ravnicaguild@gmail.com";
+export const CONTACT_MAIL = "llcfromscratch@gmail.com";
 
 /** 2026-12-09 社長決定⑥：文字のお問い合わせはメールだけ。WhatsAppは通話専用。
  *  The old WhatsApp buttons land here with their prefilled message. */

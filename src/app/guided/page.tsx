@@ -222,7 +222,7 @@ export default function GuidedPage() {
                 <span className="price-note">Pricing — ask by email</span>
               </div>
               <a
-                href="mailto:ravnicaguild@gmail.com?subject=Guided%20tour%20(Course%20B)"
+                href="mailto:llcfromscratch@gmail.com?subject=Guided%20tour%20(Course%20B)"
                 className="card-book"
               >
                 Ask by email <Mail size={15} />
@@ -257,7 +257,7 @@ export default function GuidedPage() {
                 <span className="price-note">Coming soon</span>
               </div>
               <a
-                href="mailto:ravnicaguild@gmail.com?subject=Notify%20me%20(new%20guided%20tour)"
+                href="mailto:llcfromscratch@gmail.com?subject=Notify%20me%20(new%20guided%20tour)"
                 className="card-book"
               >
                 Get notified by email <Mail size={15} />

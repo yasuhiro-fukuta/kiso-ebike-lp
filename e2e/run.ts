@@ -16,7 +16,7 @@ const app = `http://127.0.0.1:${APP}`;
 const fake = `http://127.0.0.1:${FAKE}`;
 const OUT = "e2e/.out";
 const MAILS = `${OUT}/mails.jsonl`;
-const OWNER = "ravnicaguild@gmail.com";
+const OWNER = "llcfromscratch@gmail.com";
 
 type Mail = { to?: string; bcc?: string; subject?: string; text?: string };
 const results: { name: string; ok: boolean; why?: string }[] = [];

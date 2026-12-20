@@ -195,7 +195,7 @@ export default function JaGuidedPage() {
                 <span className="price-note">料金はメールでご相談</span>
               </div>
               <a
-                href="mailto:ravnicaguild@gmail.com?subject=%E3%82%AC%E3%82%A4%E3%83%89%E3%83%84%E3%82%A2%E3%83%BC%EF%BC%88%E3%82%B3%E3%83%BC%E3%82%B9B%EF%BC%89"
+                href="mailto:llcfromscratch@gmail.com?subject=%E3%82%AC%E3%82%A4%E3%83%89%E3%83%84%E3%82%A2%E3%83%BC%EF%BC%88%E3%82%B3%E3%83%BC%E3%82%B9B%EF%BC%89"
                 className="card-book"
               >
                 メールで相談 <Mail size={15} />
@@ -225,7 +225,7 @@ export default function JaGuidedPage() {
                 <span className="price-note">近日公開</span>
               </div>
               <a
-                href="mailto:ravnicaguild@gmail.com?subject=%E6%96%B0%E3%83%84%E3%82%A2%E3%83%BC%E5%85%AC%E9%96%8B%E3%81%AE%E9%80%9A%E7%9F%A5%E5%B8%8C%E6%9C%9B"
+                href="mailto:llcfromscratch@gmail.com?subject=%E6%96%B0%E3%83%84%E3%82%A2%E3%83%BC%E5%85%AC%E9%96%8B%E3%81%AE%E9%80%9A%E7%9F%A5%E5%B8%8C%E6%9C%9B"
                 className="card-book"
               >
                 公開通知をメールで受け取る <Mail size={15} />

@@ -11,7 +11,7 @@ import { ClickTracking } from "./analytics";
  *  ============================================================ */
 const SITE_URL = "https://nakasendo-ebike.com";
 const TELEPHONE = "+81-90-3839-2354";
-const EMAIL = "ravnicaguild@gmail.com";
+const EMAIL = "llcfromscratch@gmail.com";
 const INSTAGRAM_URL = "https://www.instagram.com/satoyama_guide_yakkun";
 const MEDIUM_URL = "https://medium.com/@ravnicaguild";
 const HERO_IMG = "/assets/gorge.jpg";

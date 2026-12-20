@@ -65,7 +65,7 @@ export async function EbikeCancelView({ lang, b, t }: { lang: Lang; b?: string; 
       <section className="mini-sec">
         <p className="booking-alt">
           {ja ? "ご質問：" : "Questions: "}
-          <a href={SUPPORT_MAILTO}>ravnicaguild@gmail.com</a>
+          <a href={SUPPORT_MAILTO}>llcfromscratch@gmail.com</a>
           {ja ? "（お急ぎはお電話 " : " (urgent? call "}
           <a href={PHONE_TEL}>{PHONE}</a>
           {ja ? "、WhatsApp通話可）" : ", WhatsApp call OK)"}
