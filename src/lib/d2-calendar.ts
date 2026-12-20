@@ -12,8 +12,9 @@ export type D2Calendar = {
 
 let memo: { at: number; v: D2Calendar | null } | null = null;
 
-export async function d2Calendar(): Promise<D2Calendar | null> {
-  if (memo && Date.now() - memo.at < 120_000) return memo.v;
+/** except＝その予約自身の受付番号。承認・支払いの時に自分の仮押さえを数えないよう、キャッシュを使わずに聞く（12/20 受入テストE02） */
+export async function d2Calendar(except?: string): Promise<D2Calendar | null> {
+  if (!except && memo && Date.now() - memo.at < 120_000) return memo.v;
   const url = process.env.D2_URL;
   const token = process.env.D2_API_TOKEN;
   if (!url || !token) return null;
@@ -24,7 +25,7 @@ export async function d2Calendar(): Promise<D2Calendar | null> {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token, op: "calendar", days: 200 }),
+      body: JSON.stringify({ token, op: "calendar", days: 200, ...(except ? { except } : {}) }),
       redirect: "follow",
       signal: ctl.signal,
       cache: "no-store",
@@ -35,7 +36,7 @@ export async function d2Calendar(): Promise<D2Calendar | null> {
   } catch {
     v = null;
   }
-  memo = { at: Date.now(), v };
+  if (!except) memo = { at: Date.now(), v };
   return v;
 }
 
@@ -49,8 +50,8 @@ export async function d2ClosedDays(kind: D2Kind): Promise<string[]> {
 }
 
 /** Days the company car is already taken by the other service (guide downhill ↔ luggage bus). */
-export async function d2NoCarDays(kind: "GUIDE" | "LUGGAGE"): Promise<string[]> {
-  const c = await d2Calendar();
+export async function d2NoCarDays(kind: "GUIDE" | "LUGGAGE", except?: string): Promise<string[]> {
+  const c = await d2Calendar(except);
   return [...(c?.noCar?.[kind] ?? [])].sort();
 }
 

@@ -59,7 +59,7 @@ export async function checkGuide(r: GuideReq, key: string): Promise<{ ok: true; 
   const p = dateProblem(r.date, r.lang);
   if (p) return { ok: false, message: p };
   if (await d2IsClosed("GUIDE", r.date)) return { ok: false, message: closedMessage(r.lang) };
-  if (t.id === "downhill" && (await d2NoCarDays("GUIDE")).includes(r.date)) return { ok: false, message: noCarMessage(r.lang) };
+  if (t.id === "downhill" && (await d2NoCarDays("GUIDE", r.id)).includes(r.date)) return { ok: false, message: noCarMessage(r.lang) };
   const [taken, free] = await Promise.all([guideTakenDays(key), freeBikes(key, r.date)]);
   if (taken.has(r.date))
     return { ok: false, message: ja ? "この日はほかのツアーが入っています。別の日をお選びください。" : "We already have a tour that day. Please choose another date." };
