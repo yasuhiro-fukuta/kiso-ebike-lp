@@ -105,12 +105,18 @@ https://nakasendo-ebike.com`,
   };
 }
 
+/** 直近の送信失敗の理由（テスト環境の確定画面に出す。12/21 受入テストE04で「確認メールを送れませんでした」の原因を見るため） */
+export let lastGuideMailError = "";
 export async function sendGuideConfirmOnce(g: PaidGuide): Promise<"sent" | "already" | "off" | "failed"> {
+  lastGuideMailError = "";
   if (g.alreadyMailed) return "already";
   const user = process.env.GMAIL_USER;
   const pass = process.env.GMAIL_APP_PASSWORD;
   const key = process.env.STRIPE_SECRET_KEY;
-  if (!user || !pass || !key || !g.email) return "off";
+  if (!user || !pass || !key || !g.email) {
+    lastGuideMailError = `off: user=${!!user} pass=${!!pass} key=${!!key} email=${!!g.email}`;
+    return "off";
+  }
   try {
     await stripe(`/payment_intents/${g.paymentIntent}`, key, { method: "POST", body: new URLSearchParams({ "metadata[confirm_mail]": "1", "metadata[email]": g.email }) });
     const t = guideConfirmText(g);
@@ -123,7 +129,8 @@ export async function sendGuideConfirmOnce(g: PaidGuide): Promise<"sent" | "alre
       text: t.body,
     });
     return "sent";
-  } catch {
+  } catch (e) {
+    lastGuideMailError = `failed: ${String((e as Error)?.message ?? e).slice(0, 200)}`;
     await stripe(`/payment_intents/${g.paymentIntent}`, key, { method: "POST", body: new URLSearchParams({ "metadata[confirm_mail]": "" }) }).catch(() => null);
     return "failed";
   }

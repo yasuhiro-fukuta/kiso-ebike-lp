@@ -3,6 +3,7 @@ import { SiteNav, SiteFooter } from "../chrome";
 import { tourOf } from "../guide-booking";
 import { yen, type Lang } from "../ebike-booking";
 import { afterPaidGuide } from "../../lib/after-paid";
+import { lastGuideMailError } from "../../lib/guide-confirm";
 
 /** After Stripe: show the confirmed booking and send the confirmation email the first time. */
 export async function GuideBookedView({ lang, sessionId }: { lang: Lang; sessionId?: string }) {
@@ -24,6 +25,7 @@ export async function GuideBookedView({ lang, sessionId }: { lang: Lang; session
               + (ja ? " 当日の朝、集合場所と時間をメールでお知らせします。" : " On the morning of the tour we email you where and when to meet.")
             : ja ? "少し待ってから再読み込みしてください。" : "Please reload in a moment."}
         </p>
+        {!host.includes("nakasendo-ebike.com") && lastGuideMailError && <p className="bk-note">［テスト環境のみ］{lastGuideMailError}</p>}
       </header>
       {g && (
         <section className="bk-sec">
