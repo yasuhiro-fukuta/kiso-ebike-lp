@@ -41,7 +41,7 @@ export async function loadPaidGuide(sessionId: string | undefined, host: string)
     ...g,
     paymentIntent: pi?.id ?? String(s.payment_intent ?? ""),
     riders: Number(m.riders) || 0,
-    email: s.customer_details?.email || "",
+    email: (s.metadata?.email as string | undefined) || s.customer_details?.email || "",
     total: Number(s.amount_total) || 0,
     alreadyMailed: pi?.metadata?.confirm_mail === "1",
     cancelLink: pi?.id ? paidCancelUrl("guide", origin, pi.id, lang) : guideCancelLink(origin, g),

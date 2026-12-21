@@ -45,6 +45,8 @@ export async function POST(req: NextRequest) {
     const p = new URLSearchParams();
     p.set("mode", "payment");
     p.set("locale", ja ? "ja" : "en");
+    // 依頼のメールをStripeに渡す（無いとLinkの保存メールが入り、確認メールが依頼と別の宛先へ行く・12/21受入D04）
+    if (r.email) p.set("customer_email", r.email);
     p.set("success_url", `${origin}${jp}/guided/booked?session_id={CHECKOUT_SESSION_ID}`);
     p.set("cancel_url", `${origin}${jp}/guided/pay?r=${code}&s=${body.s}`);
     p.set("expires_at", String(Math.floor(Date.now() / 1000) + 30 * 60));

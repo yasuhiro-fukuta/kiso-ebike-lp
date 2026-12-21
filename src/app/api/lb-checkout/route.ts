@@ -118,6 +118,8 @@ export async function POST(req: NextRequest) {
     const p = new URLSearchParams();
     p.set("mode", "payment");
     p.set("locale", ja ? "ja" : "en");
+    // 依頼のメールをStripeに渡す（無いとLinkの保存メールが入り、確認メールが依頼と別の宛先へ行く・12/21受入D04）
+    if (r.email) p.set("customer_email", r.email);
     qs.forEach((q, i) => {
       p.set(`line_items[${i}][quantity]`, "1");
       p.set(`line_items[${i}][price_data][currency]`, "jpy");

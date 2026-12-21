@@ -44,7 +44,7 @@ export async function loadPaidLb(sessionId: string | undefined, host: string): P
     lang,
     reqId: m.req_id ?? "",
     name: m.name || s.customer_details?.name || "",
-    email: s.customer_details?.email || "",
+    email: (s.metadata?.email as string | undefined) || s.customer_details?.email || "",
     bags: Number(m.bags) || 0,
     legs,
     total: Number(s.amount_total) || 0,
