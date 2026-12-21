@@ -262,7 +262,7 @@ async function guide() {
   });
   await check("ガイド：ガイドの日はE-bikeの空きが2台減る", async () => {
     const a = (await fetch(`${app}/api/ebike-availability?date=${date}`).then((y) => y.json())) as { large: number; small: number };
-    const b = (await fetch(`${app}/api/ebike-availability?date=${addDays(date, 1)}`).then((y) => y.json())) as { large: number; small: number };
+    const b = (await fetch(`${app}/api/ebike-availability?date=${(() => { const n = addDays(date, 1); return new Date(n + "T00:00:00Z").getUTCDay() === 1 ? addDays(date, -1) : n; })()}`).then((y) => y.json())) as { large: number; small: number };
     must(b.large + b.small - (a.large + a.small) === 2, `前後の差 ${b.large + b.small - (a.large + a.small)}`);
   });
 
