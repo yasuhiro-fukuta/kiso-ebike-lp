@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { MessageCircle, CreditCard } from "lucide-react";
-import { quoteLb } from "./lb-booking";
 import { wa } from "./site";
 import {
   FORM_POINTS,
@@ -11,6 +10,7 @@ import {
   FORM_OTHER,
   formSpots,
   formAreaPos,
+  CAMPAIGN_LABEL,
   estimate,
   yen,
   feeText,
@@ -46,7 +46,7 @@ type Service = {
   /** Optional check run when sending; returns an error message or null. */
   validate?: (lang: Lang, v: Record<string, string>) => string | null;
   /** Optional price estimate from the raw field values (shown and sent). */
-  estimate?: (lang: Lang, v: Record<string, string>) => { total: string; detail: string } | null;
+  estimate?: (lang: Lang, v: Record<string, string>) => { total: string; detail: string; was?: string; badge?: string } | null;
 };
 
 /** The five standard start/finish points. */
@@ -237,7 +237,12 @@ const SERVICES: Record<string, Service> = {
     estimate: (l, v) => {
       const e = estimate(endPos(v, "from"), endPos(v, "to"), Number(v.bags ?? 0));
       if (!e) return null;
-      return { total: yen(e.total), detail: e.parts.map((p) => `${p[l]} ${yen(p.yen)}`).join(" + ") };
+      return {
+        total: yen(e.total),
+        detail: e.parts.map((p) => `${p[l]} ${yen(p.yen)}`).join(" + "),
+        // Opening campaign (2026-11-25): regular price struck through.
+        ...(e.discounted ? { was: yen(e.list), badge: CAMPAIGN_LABEL[l] } : {}),
+      };
     },
     build: (l, g, est, v) => {
       const from = endText(l, v, "from", l === "ja" ? "〇" : "__");
@@ -398,7 +403,7 @@ const T = {
     eyebrow: "Booking message builder",
     lead: "Fill in what you know — the message writes itself below. Anything you leave blank stays open, and a human replies either way.",
     preview: "Your message",
-    send: "Open WhatsApp with this message",
+    send: "Open email with this message",
     notFound: "Pick a service from any page's booking button.",
     blank: "__",
     notNeeded: "not needed",
@@ -406,13 +411,13 @@ const T = {
     estimate: "Estimated price",
     estimateNote: "An estimate from the stations and bags you chose — the final price comes with our approval.",
     estimateNone: "to be confirmed",
-    replyNote: "We reply three times a day, around 6:00, 12:00 and 18:00 Japan time. If it's urgent on the day, please call us on WhatsApp: +81 90 3839 2354.",
+    replyNote: "We reply three times a day, around 6:00, 12:00 and 18:00 Japan time. If it's urgent on the day, please call us: +81 90 3839 2354 (WhatsApp calls OK).",
   },
   ja: {
     eyebrow: "予約メッセージをつくる",
     lead: "わかるところだけ埋めてください——下にメッセージが自動で出来上がります。空欄のままでもOK、人間が返信します。",
     preview: "送信メッセージ",
-    send: "このメッセージでWhatsAppを開く",
+    send: "このメッセージでメールを開く",
     notFound: "各ページの予約ボタンからサービスを選んでください。",
     blank: "〇",
     notNeeded: "不要",
@@ -430,7 +435,6 @@ export default function BookForm({ lang }: { lang: Lang }) {
   const svc = SERVICES[key];
   const [v, setV] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
-  const [paying, setPaying] = useState(false);
   const t = T[lang];
 
   if (!svc) {
@@ -455,32 +459,8 @@ export default function BookForm({ lang }: { lang: Lang }) {
     return raw;
   };
   const est = svc.estimate?.(lang, v) ?? null;
-  // Luggage Bus: listed stations on a normal day can be paid and confirmed right away.
-  const lbQuote =
-    key === "luggage"
-      ? quoteLb({ name: v.name ?? "", date: v.date ?? "", from: v.from ?? "", to: v.to ?? "", bags: Number(v.bags ?? 0) }, lang)
-      : null;
-  const canPay = lbQuote?.kind === "instant" && process.env.NEXT_PUBLIC_LB_INSTANT === "1";
-  const payNow = async () => {
-    setErr(null);
-    setPaying(true);
-    try {
-      const res = await fetch("/api/lb-checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lang, name: v.name ?? "", date: v.date ?? "", from: v.from ?? "", to: v.to ?? "", bags: Number(v.bags ?? 0) }),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (j.url) {
-        window.location.href = j.url;
-        return;
-      }
-      setErr(j.error ?? (lang === "ja" ? "この内容はWhatsAppでお申し込みください。" : "Please send this request on WhatsApp."));
-    } catch {
-      setErr(lang === "ja" ? "通信できませんでした。WhatsAppでお申し込みください。" : "Connection failed. Please book on WhatsApp.");
-    }
-    setPaying(false);
-  };
+  // Luggage Bus: pay-and-confirm lives on luggagebusnakasendo.com/book (with the cancellation consent).
+  const lbBookUrl = key === "luggage" ? `https://luggagebusnakasendo.com${lang === "ja" ? "/ja" : ""}/book` : null;
   const message = svc.build(lang, g, est ? `${est.total}(${est.detail})` : t.estimateNone, v);
 
   return (
@@ -543,7 +523,9 @@ export default function BookForm({ lang }: { lang: Lang }) {
             <div className="book-field">
               <label>{t.estimate}</label>
               <div className="book-estimate">
+                {est?.was && <s className="lb-price-was">{est.was}</s>}{" "}
                 <strong>{est ? est.total : t.estimateNone}</strong>
+                {est?.badge && <span className="lb-campaign">{est.badge}</span>}
                 {est && <span>{est.detail}</span>}
                 <small>{t.estimateNote}</small>
               </div>
@@ -562,20 +544,16 @@ export default function BookForm({ lang }: { lang: Lang }) {
               {err}
             </p>
           )}
-          {canPay && (
+          {lbBookUrl && (
             <>
-              <button type="button" className="stay-cta book-send book-pay" disabled={paying} onClick={payNow}>
+              <a href={lbBookUrl} className="stay-cta book-send book-pay">
                 <CreditCard size={16} />{" "}
-                {paying
-                  ? lang === "ja" ? "決済画面を開いています…" : "Opening payment…"
-                  : lang === "ja"
-                    ? `${lbQuote.kind === "instant" ? yen(lbQuote.total) : ""}を支払って予約を確定する`
-                    : `Pay ${lbQuote.kind === "instant" ? yen(lbQuote.total) : ""} and confirm now`}
-              </button>
+                {lang === "ja" ? "ラゲッジバスのサイトで支払い・即時予約する" : "Pay and confirm instantly on the Luggage Bus site"}
+              </a>
               <p className="book-reply-note">
                 {lang === "ja"
-                  ? "承認待ちはありません。お支払いが済んだ時点で予約確定です。駅の預かり料は現地払いです。質問があれば下のWhatsAppからどうぞ。"
-                  : "No waiting for approval: your booking is confirmed as soon as you pay. Station holding fees are paid on the spot. Questions? Use WhatsApp below."}
+                  ? "承認待ちはありません。お支払いが済んだ時点で予約確定です。"
+                  : "No waiting for approval: your booking is confirmed as soon as you pay."}
               </p>
             </>
           )}

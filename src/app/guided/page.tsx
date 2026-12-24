@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   MessageCircle,
+  Mail,
   ShieldCheck,
   HeartPulse,
   Droplet,
@@ -55,8 +56,8 @@ export default function GuidedPage() {
     <div className="lp">
       <SiteNav />
 
-      <FloatBook href="/book?s=guided">
-        <MessageCircle size={18} /> Book on WhatsApp
+      <FloatBook href="/guided/book">
+        <Mail size={18} /> Request a tour
       </FloatBook>
 
       {/* HERO — the Kiso River Downhill */}
@@ -116,11 +117,11 @@ export default function GuidedPage() {
         <div className="mini-grid">
           <div className="mini-card">
             <h3>
-              <MessageCircle size={20} /> WhatsApp, answered by humans
+              <MessageCircle size={20} /> Email, answered by humans
             </h3>
             <p>
               Bookings, questions, day-of changes — our own staff reply
-              directly on WhatsApp, in English.
+              directly by email, in English (and pick up the phone on the day).
             </p>
           </div>
           <div className="mini-card">
@@ -186,10 +187,10 @@ export default function GuidedPage() {
                 </span>
               </div>
               <a
-                href="/book?s=guided"
+                href="/guided/book"
                 className="card-book"
               >
-                Book on WhatsApp <MessageCircle size={15} />
+                Request this tour <Mail size={15} />
               </a>
             </div>
           </div>
@@ -218,13 +219,13 @@ export default function GuidedPage() {
               </p>
               <div className="price">
                 <small>Guides, driver, bikes &amp; luggage included</small>
-                <span className="price-note">Pricing — ask on WhatsApp</span>
+                <span className="price-note">Pricing — ask by email</span>
               </div>
               <a
-                href="/book?s=guided"
+                href="mailto:llcfromscratch@gmail.com?subject=Guided%20tour%20(Course%20B)"
                 className="card-book"
               >
-                Book on WhatsApp <MessageCircle size={15} />
+                Ask by email <Mail size={15} />
               </a>
             </div>
           </div>
@@ -256,10 +257,10 @@ export default function GuidedPage() {
                 <span className="price-note">Coming soon</span>
               </div>
               <a
-                href="/book?s=guided"
+                href="mailto:llcfromscratch@gmail.com?subject=Notify%20me%20(new%20guided%20tour)"
                 className="card-book"
               >
-                Get notified on WhatsApp <MessageCircle size={15} />
+                Get notified by email <Mail size={15} />
               </a>
             </div>
           </div>
@@ -480,14 +481,14 @@ export default function GuidedPage() {
               </ul>
               <div className="how-to-book-label">How to book</div>
               <a
-                href="/book?s=guided"
+                href="/guided/book"
                 className="special-cta"
               >
-                <MessageCircle size={18} /> Book on WhatsApp
+                <Mail size={18} /> Request this tour
               </a>
               <p className="special-cta-note">
-                Message us with your date and group size — we&apos;ll confirm
-                the day. Pay when you book, by card or PayPay. (Our{" "}
+                Pick your date and group size — we&apos;ll confirm the day by
+                email and send a payment link. Your booking is confirmed when you pay. (Our{" "}
                 <Link href="https://luggagebusnakasendo.com" style={{ color: "inherit" }}>
                   Nagiso ⇄ Nojiri luggage shuttle
                 </Link>{" "}
@@ -664,13 +665,13 @@ export default function GuidedPage() {
 
         <div className="morning-cta-row">
           <a
-            href="/book?s=guided"
+            href="/guided/book"
             className="stay-cta"
           >
-            <MessageCircle size={16} /> Book the morning tour on WhatsApp
+            <Mail size={16} /> Request the morning tour
           </a>
           <span className="morning-cta-note">
-            Pay when you book — card or PayPay. Rests every Monday.
+            We confirm by email and send a payment link. Rests every Monday.
           </span>
         </div>
       </section>

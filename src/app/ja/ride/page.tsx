@@ -6,7 +6,7 @@ import { SiteNav, SiteFooter } from "../../chrome";
 
 /**
  * 当日ガイド：セルフガイドのお客様が当日必要なことを1ページに。
- * WhatsAppの返信（6時間以内）を待たずに自己解決できるようにする。
+ * メールの返信（6時間以内）を待たずに自己解決できるようにする。
  * 予約メッセージと各自転車のQRシールからリンク。
  */
 export const metadata: Metadata = {
@@ -95,7 +95,7 @@ export default function RideGuidePageJa() {
           当日は、<em>返信を待たずに走れます。</em>
         </h1>
         <p>
-          WhatsAppの返信は6時間以内です。当日必要なことはこのページに全部あるので、ブックマークしておいてください。緊急時はお電話を。
+          メールの返信は6時間以内です。当日必要なことはこのページに全部あるので、ブックマークしておいてください。緊急時はお電話を。
         </p>
         <p className="head-note">
           <strong>
@@ -181,7 +181,7 @@ export default function RideGuidePageJa() {
               <div className="dnum">3</div>
               <h3>写真を1枚送る</h3>
               <p>
-                鍵をかけた自転車の写真をWhatsAppで送ってください。
+                鍵をかけた自転車の写真をメールで送ってください。
                 <strong>これで完了です。こちらの返信を待つ必要はありません。</strong>
                 自転車は夕方以降に回収します。
               </p>
@@ -211,7 +211,7 @@ export default function RideGuidePageJa() {
         <p className="booking-alt">
           急ぎでなければ{" "}
           <a href={WHATSAPP_URL_JA}>
-            <MessageCircle size={15} /> WhatsApp
+            <MessageCircle size={15} /> メール
           </a>
           （6時間以内に返信）。急ぎはお電話 <a href={PHONE_TEL}>{PHONE}</a>。English{" "}
           <Link href="/ride">here</Link>

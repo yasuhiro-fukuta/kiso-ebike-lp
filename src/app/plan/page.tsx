@@ -196,7 +196,7 @@ export default function PlanPage() {
         <div className="pay-notify">
           <p>
             <strong>
-              Ready? Everything except the room fits in one WhatsApp
+              Ready? Everything except the room fits in one email
               message: dates, e-bike days, luggage, gear and tours — we
               reply in English, and confirm it all in one thread.
             </strong>
@@ -205,7 +205,7 @@ export default function PlanPage() {
             href="/book?s=plan"
             className="stay-cta"
           >
-            <MessageCircle size={16} /> Send the whole plan on WhatsApp
+            <MessageCircle size={16} /> Send the whole plan by email
           </a>
         </div>
         <p className="pay-note">

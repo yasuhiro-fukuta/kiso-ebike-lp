@@ -11,7 +11,7 @@ import { ClickTracking } from "./analytics";
  *  ============================================================ */
 const SITE_URL = "https://nakasendo-ebike.com";
 const TELEPHONE = "+81-90-3839-2354";
-const EMAIL = "ravnicaguild@gmail.com";
+const EMAIL = "llcfromscratch@gmail.com";
 const INSTAGRAM_URL = "https://www.instagram.com/satoyama_guide_yakkun";
 const MEDIUM_URL = "https://medium.com/@ravnicaguild";
 const HERO_IMG = "/assets/gorge.jpg";
@@ -119,7 +119,7 @@ const jsonLd = {
       "@id": `${SITE_URL}/#rental`,
       name: "E-Bike Rental (self-guided)",
       description:
-        "Self-guided fat-tire e-bike rental — a quiet, zero-emission eco-mobility way to tour the Kiso Valley's rivers, forests and post towns — with our route maps for turn-by-turn directions between pick-up points. Bikes are delivered to the spot you choose anywhere between Tsumago and Nojiri — your inn, a station, a trailhead — and can be dropped off at any spot in the same area. Helmet, lock, and lights included; one-way drops at no extra charge. Up to 4 bikes, one of which fits children. Standard hours 9:00–18:00; earlier or later by arrangement. Closed every Monday. Book via WhatsApp; pay when you book, by card or PayPay.",
+        "Self-guided fat-tire e-bike rental — a quiet, zero-emission eco-mobility way to tour the Kiso Valley's rivers, forests and post towns — with our route maps for turn-by-turn directions between pick-up points. Bikes are delivered to the spot you choose anywhere between Tsumago and Nojiri — your inn, a station, a trailhead — and can be dropped off at any spot in the same area. Helmet, lock, and lights included; one-way drops at no extra charge. Up to 4 bikes, one of which fits children. Standard hours 9:00–18:00; earlier or later by arrangement. Closed every Monday. Book online at nakasendo-ebike.com/rental/book with live availability and pay on the spot (card or PayPay); confirmation by email.",
       image: `${SITE_URL}${HERO_IMG}`,
       brand: { "@id": `${SITE_URL}/#business` },
       category: "Bicycle rental",
@@ -147,7 +147,7 @@ const jsonLd = {
       "@id": `${SITE_URL}/#downhill`,
       name: "Kiso River Downhill — 7 Nakasendo post towns in one day by e-bike (full-day guided course)",
       description:
-        "A full-day, guide-only e-bike ride through seven Nakasendo post towns in one day: 48.9 km from Yabuhara-juku to Nagiso Station, mostly downhill (about 520 m of descent, from Yabuhara Station at 930 m down to Nagiso Station at 409 m; on the short climbs the e-bike's motor does the work). The route follows the historic Kiso road past seven of its eleven post towns, meeting at Coffee Bar Yabuhara at 9:30, with an unagi lunch in Agematsu, a detour into the Atera Gorge, and a finish at Izumiya Cafe in Nagiso around 16:00. Led by a team of local cyclists — a riding guide with every group, plus a support driver doubling as English operator who moves your luggage from the start to your inn (included). A ~25 km half course from Kiso-Fukushima is also available, and the 100 km Kiso-ichi loop is coming soon. Tours rest every Monday. Book via WhatsApp; pay when you book, card or PayPay.",
+        "A full-day, guide-only e-bike ride through seven Nakasendo post towns in one day: 48.9 km from Yabuhara-juku to Nagiso Station, mostly downhill (about 520 m of descent, from Yabuhara Station at 930 m down to Nagiso Station at 409 m; on the short climbs the e-bike's motor does the work). The route follows the historic Kiso road past seven of its eleven post towns, meeting at Coffee Bar Yabuhara at 9:30, with an unagi lunch in Agematsu, a detour into the Atera Gorge, and a finish at Izumiya Cafe in Nagiso around 16:00. Led by a team of local cyclists — a riding guide with every group, plus a support driver doubling as English operator who moves your luggage from the start to your inn (included). A ~25 km half course from Kiso-Fukushima is also available, and the 100 km Kiso-ichi loop is coming soon. Tours rest every Monday. Book online or by email; pay when you book, card or PayPay.",
       image: `${SITE_URL}/assets/kisogawa.jpg`,
       brand: { "@id": `${SITE_URL}/#business` },
       category: "Guided cycling tour",
@@ -239,7 +239,7 @@ const jsonLd = {
       "@id": `${SITE_URL}/#morning`,
       name: "Early Morning Cycling Tour (guided, 2 hours)",
       description:
-        "A guided two-hour e-bike loop from 7:00 to 9:00 a.m. through Nagiso's post-town lanes and riverside roads, before the day-trippers arrive. Guide ¥4,000 per group plus ¥2,000 per rider with e-bike included. Rests every Monday. Pay when you book, card or PayPay. Books via WhatsApp.",
+        "A guided two-hour e-bike loop from 7:00 to 9:00 a.m. through Nagiso's post-town lanes and riverside roads, before the day-trippers arrive. Guide ¥4,000 per group plus ¥2,000 per rider with e-bike included. Rests every Monday. Pay when you book, card or PayPay. Book online or by email.",
       image: `${SITE_URL}${HERO_IMG}`,
       brand: { "@id": `${SITE_URL}/#business` },
       category: "Guided cycling tour",
@@ -268,7 +268,7 @@ const jsonLd = {
       name: "Luggage Bus (Nakatsugawa Station ⇄ Nagiso ⇄ Nojiri ⇄ Suhara ⇄ Agematsu ⇄ Kiso-Fukushima ⇄ Narai)",
       serviceType: "Luggage transfer",
       description:
-        "Luggage-only transfer along the Nakasendo between Nakatsugawa Station and Narai (12 stops: Nakatsugawa Station, Sakashita, Tadachi, Nagiso Station, Nagiso, Nojiri Station, Nojiri, Suhara, Agematsu, Kiso-Fukushima, Narai Station, Narai). Leave your bags at your inn or drop point by 9:00 and they arrive by 16:00 the same day (from north of Nagiso to Tadachi, Sakashita or Nakatsugawa: next day). Pick your nearest JR station and inn, see the price at once, pay online and the booking is confirmed instantly. The price is set for each pair of stops and number of bags (1–5 bags; 6 or more on WhatsApp) and shown at https://luggagebusnakasendo.com. Runs from March 2027 to February 2028, every day except Mondays. Free cancellation up to 7 days before; 100% charge after that. Compensation up to ¥100,000 per bag and ¥150,000 per person. Magome and Tsumago are not served. Luggage only \u2014 no passengers.",
+        "Luggage-only transfer along the Nakasendo between Nakatsugawa Station and Narai (12 stops: Nakatsugawa Station, Sakashita, Tadachi, Nagiso Station, Nagiso, Nojiri Station, Nojiri, Suhara, Agematsu, Kiso-Fukushima, Narai Station, Narai). Leave your bags at your inn or drop point by 9:00 and they arrive by 16:00 the same day (from north of Nagiso to Tadachi, Sakashita or Nakatsugawa: next day). Pick your nearest JR station and inn, see the price at once, pay online and the booking is confirmed instantly. The price is set for each pair of stops and number of bags (1–20 bags; up to 20 bags a day) and shown at https://luggagebusnakasendo.com. Runs from March 2027 to February 2028, every day except Mondays. Free cancellation up to 7 days before; 100% charge after that. Compensation up to ¥100,000 per bag and ¥150,000 per person. Magome and Tsumago are not served. Luggage only \u2014 no passengers.",
       provider: { "@id": `${SITE_URL}/#business` },
       areaServed: { "@type": "Place", name: "Kiso Valley, Nakatsugawa to Narai" },
       url: "https://luggagebusnakasendo.com",

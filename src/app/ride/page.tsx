@@ -6,7 +6,7 @@ import { SiteNav, SiteFooter } from "../chrome";
 
 /**
  * Ride-day guide: everything a self-guided rider needs on the day,
- * so nothing has to wait for a WhatsApp reply (we answer within 6 hours).
+ * so nothing has to wait for a email reply (we answer within 6 hours).
  * Linked from the booking message and the QR sticker on every bike.
  */
 export const metadata: Metadata = {
@@ -95,7 +95,7 @@ export default function RideGuidePage() {
           Your e-bike day, <em>no waiting needed.</em>
         </h1>
         <p>
-          We answer WhatsApp within 6 hours, so everything you need today is
+          We answer email within 6 hours, so everything you need today is
           on this page. Bookmark it. In an emergency, call us.
         </p>
         <p className="head-note">
@@ -184,7 +184,7 @@ export default function RideGuidePage() {
               <div className="dnum">3</div>
               <h3>Send one photo</h3>
               <p>
-                Send a photo of the locked bike on WhatsApp.{" "}
+                Send a photo of the locked bike by email.{" "}
                 <strong>That&apos;s it — you don&apos;t need to wait for our
                 reply.</strong>{" "}
                 We collect the bike that evening.
@@ -213,7 +213,7 @@ export default function RideGuidePage() {
           </details>
         ))}
         <p className="booking-alt">
-          Not urgent? <a href={WHATSAPP_URL}><MessageCircle size={15} /> WhatsApp us</a>{" "}
+          Not urgent? <a href={WHATSAPP_URL}><MessageCircle size={15} /> Email us</a>{" "}
           — we reply within 6 hours. Urgent? Call{" "}
           <a href={PHONE_TEL}>{PHONE}</a>. 日本語は <Link href="/ja/ride">こちら</Link>
         </p>

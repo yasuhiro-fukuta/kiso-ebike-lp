@@ -19,7 +19,7 @@ export default function Page() {
       <SiteNav />
 
       <FloatBook href={WHATSAPP_URL}>
-        <MessageCircle size={18} /> Book on WhatsApp
+        <MessageCircle size={18} /> Book online
       </FloatBook>
 
       {/* HERO */}

@@ -90,7 +90,7 @@ export async function POST(req: Request) {
         .finalMessage()
         .catch((err) => {
           console.error("kappa: stream error:", err);
-          controller.enqueue(encoder.encode(`\n\nSorry, something went wrong. Please try again, or contact us on WhatsApp: ${WA}`));
+          controller.enqueue(encoder.encode(`\n\nSorry, something went wrong. Please try again, or contact us by email: ${WA}`));
         })
         .finally(() => controller.close());
     },

@@ -18,7 +18,7 @@ export default function JaShuttleEbikePage() {
       <SiteNav lang="ja" />
 
       <FloatBook href="/ja/book?s=pack">
-        <MessageCircle size={18} /> WhatsAppで予約
+        <MessageCircle size={18} /> メールで予約
       </FloatBook>
 
       {/* PAGE HEAD */}
@@ -105,7 +105,7 @@ export default function JaShuttleEbikePage() {
             </div>
             <p>
               E-bike、熊鈴、熊スプレー、お好きなギア1点、手荷物シャトル(1人2個まで)。Shuttle
-              E-bikeの一日まるごと、WhatsAppひと言で。
+              E-bikeの一日まるごと、メールひと言で。
             </p>
           </div>
           <div className="pitem">
@@ -129,7 +129,7 @@ export default function JaShuttleEbikePage() {
 
       {/* HOW TO BOOK */}
       <section className="booking" id="book">
-        <span className="eyebrow">予約方法 · WhatsApp</span>
+        <span className="eyebrow">予約方法 · メール</span>
         <h2>
           ひと言で、<em>一日が組み上がる。</em>
         </h2>
@@ -138,13 +138,11 @@ export default function JaShuttleEbikePage() {
         </p>
 
         <div className="square-embed">
-          <a
-            href="/ja/book?s=pack"
-            className="booking-cta"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <MessageCircle size={18} /> パッケージをWhatsAppで予約
+          <a href="/ja/rental/book" className="booking-cta">
+            <MessageCircle size={18} /> E-bikeを予約する
+          </a>
+          <a href="https://luggagebusnakasendo.com/ja/book" className="booking-cta">
+            <MessageCircle size={18} /> 荷物運びを依頼する
           </a>
         </div>
 
@@ -173,7 +171,7 @@ export default function JaShuttleEbikePage() {
         <details className="faq-item">
           <summary>宿泊と組み合わせられますか?</summary>
           <p>
-            出発または到着を宿泊予定の宿にすることは、場所によっては可能です。WhatsAppでご相談ください。
+            出発または到着を宿泊予定の宿にすることは、場所によっては可能です。メールでご相談ください。
           </p>
         </details>
       </section>

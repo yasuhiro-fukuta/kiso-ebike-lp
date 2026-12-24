@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title:
     "電車で柿其渓谷に行くには、十二兼駅が便利!|Kiso Ride",
   description:
-    "阿寺ブルーと並び称される「柿其グリーン」へ、電車とE-bikeで。最寄りの無人駅・十二兼駅からは徒歩1時間の登り坂——予約制のE-bikeなら快適な30分に。駅前で受け取り、WhatsAppで決済・開錠、乗り捨ては十二兼駅でも野尻駅でもOK。",
+    "阿寺ブルーと並び称される「柿其グリーン」へ、電車とE-bikeで。最寄りの無人駅・十二兼駅からは徒歩1時間の登り坂——予約制のE-bikeなら快適な30分に。駅前で受け取り、メールで決済・開錠、乗り捨ては十二兼駅でも野尻駅でもOK。",
   alternates: { canonical: "/kakizore-train" },
   openGraph: {
     type: "article",
@@ -42,7 +42,7 @@ export default function KakizoreTrainPage() {
       <SiteNav lang="ja" />
 
       <FloatBook href="/ja/book?s=kakizore">
-        <MessageCircle size={18} /> WhatsAppで予約
+        <MessageCircle size={18} /> メールで予約
       </FloatBook>
 
       {/* HERO */}
@@ -69,7 +69,7 @@ export default function KakizoreTrainPage() {
 
         <h2>そこで、E-bikeを予約しておきましょう。</h2>
         <p>
-          事前に予約しておくと、<strong>駅を降りたところにE-bikeが設置してあります</strong>。着いたらWhatsAppでひとこと連絡——その場で決済して、操作方法と開錠方法を聞くことができます。
+          事前に予約しておくと、<strong>駅を降りたところにE-bikeが設置してあります</strong>。着いたらメールでひとこと連絡——その場で決済して、操作方法と開錠方法を聞くことができます。
         </p>
         <p>
           <strong>
@@ -82,7 +82,7 @@ export default function KakizoreTrainPage() {
         <h2>帰りは、下って、施錠して、写真1枚。</h2>
         <p>
           柿其渓谷を楽しんだら、道を下って十二兼駅へ。自転車を降りて施錠し、
-          <strong>写真をWhatsAppで送ったら完了</strong>。そのまま電車で次の目的地へどうぞ。
+          <strong>写真をメールで送ったら完了</strong>。そのまま電車で次の目的地へどうぞ。
         </p>
 
         <h2>余力があれば、阿寺渓谷へ足のばし。</h2>
@@ -96,7 +96,7 @@ export default function KakizoreTrainPage() {
         </p>
 
         <div className="atera-note">
-          E-bikeは<strong>ご予約制</strong>(1台4,000円/日)です。WhatsAppから事前に、ご希望日と台数、乗り捨て場所(十二兼駅/野尻駅)をお送りください。
+          E-bikeは<strong>ご予約制</strong>(1台4,000円/日)です。メールで事前に、ご希望日と台数、乗り捨て場所(十二兼駅/野尻駅)をお送りください。
         </div>
 
         <div className="atera-cta-row">
@@ -104,7 +104,7 @@ export default function KakizoreTrainPage() {
             href="/ja/book?s=kakizore"
             className="special-cta"
           >
-            <MessageCircle size={18} /> WhatsAppで予約する
+            <MessageCircle size={18} /> メールで予約する
           </a>
         </div>
       </main>

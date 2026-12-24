@@ -8,7 +8,7 @@ export const LINE_ID = "@847fhmne";
 export const MEDIUM_URL = "https://medium.com/@ravnicaguild";
 /** Google Analytics 4 の測定ID。空文字にすると計測タグごと無効になる。 */
 export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-0JECLSEP0Q";
-export const SUPPORT_MAILTO = "mailto:ravnicaguild@gmail.com";
+export const SUPPORT_MAILTO = "mailto:llcfromscratch@gmail.com";
 export const PHONE = "090-3839-2354";
 export const PHONE_TEL = "tel:+819038392354";
 export const FEEDBACK_URL =
@@ -24,42 +24,25 @@ export const HEART_MAP_EMBED_URL =
   "https://www.google.com/maps/d/embed?mid=15w0bREW4cp0qUgBegH_3pUEbP5yo1nM";
 export const HEART_MAP_VIEW_URL =
   "https://www.google.com/maps/d/viewer?mid=15w0bREW4cp0qUgBegH_3pUEbP5yo1nM";
-/** === WhatsApp links ==========================================
- *  Every booking goes through WhatsApp — pay when you book, card or PayPay.
- *  Each page opens the chat with its own prefilled template; pages
- *  without a template use the plain link.
+/** === Message links (were WhatsApp until 2026-12) =================
+ *  2026-12-09 社長決定⑥：文字の問い合わせはメール（OTAのDM・Gmail）だけ、WhatsAppは通話専用。
+ *  The old *_WHATSAPP_URL names stay so pages don't change; they now open /contact,
+ *  which writes the same prefilled message as an email (Gmail on PC, mail app on phones).
+ *  Bookings that have their own page go straight there.
  *  ============================================================= */
-const WA_NUMBER = "819038392354";
+/** WhatsApp is for calls only (urgent, on the day). */
+export const CALL_NUMBER = "+81 90-3839-2354";
+const isJa = (t: string) => /[\u3040-\u30ff\u4e00-\u9fff]/.test(t);
 export const wa = (text?: string) =>
-  text
-    ? `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`
-    : `https://wa.me/${WA_NUMBER}`;
+  text ? `/${isJa(text) ? "ja/" : ""}contact?t=${encodeURIComponent(text)}` : "/contact";
 
 /** Plain link — no template (home, stay, self-tour, explore, nav). */
-export const WHATSAPP_URL = wa();
-export const WHATSAPP_URL_JA = wa();
+export const WHATSAPP_URL = "/contact";
+export const WHATSAPP_URL_JA = "/ja/contact";
 
 /** E-bike rental */
-export const RENTAL_WHATSAPP_URL = wa(
-  `Hello! I'm interested in renting e-bikes as follows.
-Date: __/__/____
-Bikes (riders 150 cm or taller): __
-Bikes (riders under 150 cm): __
-Start: Tsumago / Nagiso Station / Kashiwaya / Junikane Station / Nojiri Station
-Finish: Tsumago / Nagiso Station / Kashiwaya / Junikane Station / Nojiri Station
-Luggage shuttle from start to finish: __ bags / not needed
-Bear-deterrent kit: __ / not needed`
-);
-export const RENTAL_WHATSAPP_URL_JA = wa(
-  `こんにちは。下記内容でE-bikeレンタルを検討しています。
-日時:〇年〇月〇日
-台数(身長150センチ以上):〇台
-台数(身長150センチ未満):〇台
-出発:妻籠/南木曽駅前/柏屋/十二兼駅前/野尻駅前
-到着:妻籠/南木曽駅前/柏屋/十二兼駅前/野尻駅前
-出発地点から到着地点までの荷物運び:〇個/不要
-クマよけグッズ:〇個/不要`
-);
+export const RENTAL_WHATSAPP_URL = "/rental/book";
+export const RENTAL_WHATSAPP_URL_JA = "/ja/rental/book";
 
 /** Shuttle E-bike Package */
 export const PACK_WHATSAPP_URL = wa(
@@ -84,22 +67,8 @@ export const PACK_WHATSAPP_URL_JA = wa(
 );
 
 /** Luggage shuttle */
-export const LUGGAGE_WHATSAPP_URL = wa(
-  `Hello! I'm interested in the luggage shuttle as follows.
-Date: __/__/____
-From: Tsumago / Nagiso Station / Kashiwaya / Junikane Station / Nojiri Station
-To: Tsumago / Nagiso Station / Kashiwaya / Junikane Station / Nojiri Station
-Bags from start to finish: __
-Bear-deterrent kit: __ / not needed`
-);
-export const LUGGAGE_WHATSAPP_URL_JA = wa(
-  `こんにちは。下記内容で手荷物シャトル運送を検討しています。
-日時:〇年〇月〇日
-出発:妻籠/南木曽駅前/柏屋/十二兼駅前/野尻駅前
-到着:妻籠/南木曽駅前/柏屋/十二兼駅前/野尻駅前
-出発地点から到着地点までの荷物運び:〇個
-クマよけグッズ:〇個/不要`
-);
+export const LUGGAGE_WHATSAPP_URL = "https://luggagebusnakasendo.com/book";
+export const LUGGAGE_WHATSAPP_URL_JA = "https://luggagebusnakasendo.com/ja/book";
 
 /** Luggage shuttle — after-payment details message (sent once paid). */
 export const LUGGAGE_SEND_WHATSAPP_URL = wa(
@@ -186,18 +155,8 @@ export const GEAR_WHATSAPP_URL_JA = wa(
 );
 
 /** Guided tours (early morning ride / Kiso River Downhill) */
-export const GUIDED_WHATSAPP_URL = wa(
-  `Hello! I'm interested in joining a guided tour as follows.
-Date: __/__/____
-Tour: early morning ride / Kiso River Downhill (shodo calligraphy if it rains)
-People: __`
-);
-export const GUIDED_WHATSAPP_URL_JA = wa(
-  `こんにちは。下記内容でガイドツアー参加を検討しています。
-日時:〇年〇月〇日
-ツアー:早朝ライド/木曽川ダウンヒル(雨天時は書道体験)
-人数:〇名`
-);
+export const GUIDED_WHATSAPP_URL = "/guided/book";
+export const GUIDED_WHATSAPP_URL_JA = "/ja/guided/book";
 export const MORNING_WHATSAPP_URL = GUIDED_WHATSAPP_URL;
 export const MORNING_WHATSAPP_URL_JA = GUIDED_WHATSAPP_URL_JA;
 
@@ -279,8 +238,7 @@ export const GOOGLE_MAPS_URL =
   "https://www.google.com/maps/search/Beyond+Nakasendo+Cycling+Nagiso";
 
 /** Atera gorge article (Japanese) — keeps its own template. */
-export const ATERA_WHATSAPP_URL =
-  "https://wa.me/819038392354?text=%E9%98%BF%E5%AF%BA%E6%B8%93%E8%B0%B7%E7%94%A8%E3%81%AEE-bike%E3%82%92%E4%BA%88%E7%B4%84%E3%81%97%E3%81%9F%E3%81%84%E3%81%A7%E3%81%99%E3%80%82%E5%B8%8C%E6%9C%9B%E6%97%A5%EF%BC%9A%E3%80%80%E5%8F%B0%E6%95%B0%EF%BC%9A";
+export const ATERA_WHATSAPP_URL = wa("阿寺渓谷用のE-bikeを予約したいです。希望日：　台数：");
 
 /** Atera gorge article (English version). */
 export const ATERA_EN_WHATSAPP_URL = wa(
