@@ -411,7 +411,7 @@ const T = {
     estimate: "Estimated price",
     estimateNote: "An estimate from the stations and bags you chose — the final price comes with our approval.",
     estimateNone: "to be confirmed",
-    replyNote: "We reply three times a day, around 6:00, 12:00 and 18:00 Japan time. If it's urgent on the day, please call us by email: +81 90 3839 2354.",
+    replyNote: "We reply three times a day, around 6:00, 12:00 and 18:00 Japan time. If it's urgent on the day, please call us: +81 90 3839 2354 (WhatsApp calls OK).",
   },
   ja: {
     eyebrow: "予約メッセージをつくる",
